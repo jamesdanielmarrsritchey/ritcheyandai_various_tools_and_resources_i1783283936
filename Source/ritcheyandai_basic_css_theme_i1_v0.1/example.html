@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Example</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+.theme-controls {
+    margin-top: 18px;
+    margin-bottom: 24px;
+}
+
+.theme-controls button {
+    margin-right: 10px;
+    padding: 8px 12px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.theme-controls button:hover,
+.theme-controls button:focus {
+    background: var(--content-bg);
+}
+</style>
+</head>
+<body class="theme-auto">
+
+<header>
+    <h1 class="site-name">Website Name</h1>
+
+    <nav class="top-menu">
+        <a href="#">Home</a>
+        <a href="#">Articles</a>
+        <a href="#">Downloads</a>
+        <a href="#">About</a>
+    </nav>
+
+    <div class="theme-controls" aria-label="Theme controls">
+        <button type="button" id="lightButton">Light Mode</button>
+        <button type="button" id="darkButton">Dark Mode</button>
+        <button type="button" id="autoButton">Auto Mode</button>
+    </div>
+</header>
+
+<main>
+    <section class="content-box">
+        <h2>Page Heading</h2>
+
+        <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer
+            vitae justo vitae neque porta luctus. Suspendisse potenti. Donec
+            placerat, augue in facilisis porttitor, neque tortor gravida nulla,
+            vitae blandit erat lorem non massa.
+        </p>
+
+        <p>
+            Curabitur euismod, nibh sed dignissim suscipit, tortor sem luctus
+            lacus, non bibendum justo est vel ipsum. Aliquam erat volutpat.
+            Praesent elementum arcu a magna gravida, at facilisis erat
+            malesuada.
+        </p>
+
+        <p>
+            Visit the <a href="#">sample link</a> to test link styling inside
+            the content area. Morbi id urna non lacus tempor tincidunt. Duis
+            consequat lectus vel quam pulvinar, eget cursus enim bibendum.
+        </p>
+    </section>
+
+    <section class="content-box">
+        <h3>Another Content Box</h3>
+
+        <p>
+            Nam sed ipsum at lorem finibus cursus. Phasellus nec augue sed
+            libero luctus varius. Fusce facilisis, justo sed eleifend congue,
+            mi mi pretium neque, non accumsan magna felis id augue.
+        </p>
+    </section>
+</main>
+
+<footer>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+</footer>
+
+<script>
+var lightButton = document.getElementById('lightButton');
+var darkButton = document.getElementById('darkButton');
+var autoButton = document.getElementById('autoButton');
+
+lightButton.addEventListener('click', function () {
+    document.body.className = '';
+});
+
+darkButton.addEventListener('click', function () {
+    document.body.className = 'theme-dark';
+});
+
+autoButton.addEventListener('click', function () {
+    document.body.className = 'theme-auto';
+});
+</script>
+
+</body>
+</html>

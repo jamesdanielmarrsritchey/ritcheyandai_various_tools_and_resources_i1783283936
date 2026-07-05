@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Age Calculator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f4f4;
+      --panel: #ffffff;
+      --text: #1f1f1f;
+      --muted: #666666;
+      --border: #d9d9d9;
+      --accent: #2f6fed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111111;
+        --panel: #1b1b1b;
+        --text: #f2f2f2;
+        --muted: #b5b5b5;
+        --border: #333333;
+        --accent: #6ea8fe;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.9rem;
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      font: inherit;
+    }
+
+    input,
+    select {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+    }
+
+    .output {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 72px;
+      background: rgba(127, 127, 127, 0.06);
+    }
+
+    .age {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Birthday Age Calculator</h1>
+    <p>Enter your birthday and this page will calculate your current age based on the current date and time on your device.</p>
+
+    <label for="birthMonth">Birth Month</label>
+    <select id="birthMonth">
+      <option value="0">January</option>
+      <option value="1">February</option>
+      <option value="2">March</option>
+      <option value="3">April</option>
+      <option value="4">May</option>
+      <option value="5">June</option>
+      <option value="6">July</option>
+      <option value="7">August</option>
+      <option value="8">September</option>
+      <option value="9">October</option>
+      <option value="10">November</option>
+      <option value="11">December</option>
+    </select>
+
+    <label for="birthDay">Birth Day</label>
+    <select id="birthDay"></select>
+
+    <label for="birthYear">Birth Year</label>
+    <input id="birthYear" type="text" inputmode="numeric" maxlength="4" placeholder="XXXX" />
+
+    <button id="calculateButton" type="button">Calculate Age</button>
+
+    <div class="output" id="outputBox">
+      <div class="small">Your age will appear here.</div>
+    </div>
+  </div>
+
+  <script>
+    function calculateCurrentAge(dateOfBirth) {
+      const now = new Date();
+      let years = now.getFullYear() - dateOfBirth.getFullYear();
+
+      const birthdayThisYear = new Date(
+        now.getFullYear(),
+        dateOfBirth.getMonth(),
+        dateOfBirth.getDate(),
+        dateOfBirth.getHours(),
+        dateOfBirth.getMinutes(),
+        dateOfBirth.getSeconds(),
+        dateOfBirth.getMilliseconds()
+      );
+
+      if (now < birthdayThisYear) {
+        years = years - 1;
+      }
+
+      return years;
+    }
+
+    function formatDateTime(dateValue) {
+      return dateValue.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function populateDayList() {
+      const birthDay = document.getElementById('birthDay');
+      birthDay.innerHTML = '';
+
+      for (let day = 1; day <= 31; day++) {
+        const option = document.createElement('option');
+        option.value = String(day);
+        option.textContent = String(day);
+        birthDay.appendChild(option);
+      }
+    }
+
+    function showAge() {
+      const birthMonth = document.getElementById('birthMonth');
+      const birthDay = document.getElementById('birthDay');
+      const birthYear = document.getElementById('birthYear');
+      const outputBox = document.getElementById('outputBox');
+
+      const yearText = birthYear.value.trim();
+
+      if (!/^\d{4}$/.test(yearText)) {
+        outputBox.innerHTML = '<div class="small">Please enter a valid 4-digit birth year.</div>';
+        return;
+      }
+
+      const yearNumber = Number(yearText);
+      const monthNumber = Number(birthMonth.value);
+      const dayNumber = Number(birthDay.value);
+      const birthday = new Date(yearNumber, monthNumber, dayNumber, 0, 0, 0, 0);
+
+      if (
+        birthday.getFullYear() !== yearNumber ||
+        birthday.getMonth() !== monthNumber ||
+        birthday.getDate() !== dayNumber
+      ) {
+        outputBox.innerHTML = '<div class="small">That date is not valid.</div>';
+        return;
+      }
+
+      const now = new Date();
+
+      if (birthday > now) {
+        outputBox.innerHTML = '<div class="small">The birthday cannot be in the future.</div>';
+        return;
+      }
+
+      const age = calculateCurrentAge(birthday);
+
+      outputBox.innerHTML = `
+        <div class="age">Current age: ${age}</div>
+        <div class="small">Birthday entered: ${formatDateTime(birthday)}</div>
+        <div class="small">Current date and time: ${formatDateTime(now)}</div>
+      `;
+    }
+
+    populateDayList();
+    document.getElementById('calculateButton').addEventListener('click', showAge);
+    document.getElementById('birthYear').addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        showAge();
+      }
+    });
+  </script>
+</body>
+</html>

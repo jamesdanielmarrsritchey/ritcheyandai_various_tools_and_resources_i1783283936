@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Image Analyzer i2</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background: #f2f2f2;
+}
+
+.controls {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border: 1px solid #ccc;
+}
+
+.image_box {
+    margin-bottom: 30px;
+}
+
+.image_label {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.image_controls {
+    margin-bottom: 8px;
+}
+
+.display_image {
+    height: 50vh;
+    width: auto;
+    max-width: none;
+    border: 1px solid #333;
+    background: white;
+    image-rendering: pixelated;
+}
+
+canvas {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Ritchey&AI Image Analyzer i2</h1>
+
+<div class="controls">
+    <label>
+        Load image:
+        <input type="file" id="image_input" accept="image/*">
+    </label>
+
+    <br><br>
+
+    <label>
+        Colour spacing:
+        <input type="number" id="spacing_input" value="1000" min="1" step="1">
+    </label>
+
+    <button id="process_button">Process Image</button>
+
+    <p>
+        Colours are assigned by stepping backward through the hex colour range,
+        starting from <code>#FFFFFE</code>. <code>#FFFFFF</code> is reserved for overflow.
+    </p>
+</div>
+
+<div class="image_box">
+    <div class="image_label">Original Image</div>
+    <div class="image_controls">
+        <button onclick="ritchey_image_colour_spacing_resize_image('-')">-</button>
+        <button onclick="ritchey_image_colour_spacing_resize_image('+')">+</button>
+    </div>
+    <img id="original_image" class="display_image" alt="Original image">
+</div>
+
+<div class="image_box">
+    <div class="image_label">Modified Image</div>
+    <div class="image_controls">
+        <button onclick="ritchey_image_colour_spacing_resize_image('-')">-</button>
+        <button onclick="ritchey_image_colour_spacing_resize_image('+')">+</button>
+    </div>
+    <img id="modified_image" class="display_image" alt="Modified image">
+</div>
+
+<canvas id="work_canvas"></canvas>
+
+<script>
+var ritchey_image_colour_spacing_loaded_image = null;
+var ritchey_image_colour_spacing_current_height = 50;
+
+document.getElementById("image_input").addEventListener("change", function(event) {
+    var file = event.target.files[0];
+
+    if (file == null) {
+        return;
+    }
+
+    var reader = new FileReader();
+
+    reader.onload = function(load_event) {
+        var image = new Image();
+
+        image.onload = function() {
+            ritchey_image_colour_spacing_loaded_image = image;
+
+            document.getElementById("original_image").src = image.src;
+            document.getElementById("modified_image").src = "";
+
+            ritchey_image_colour_spacing_process_image();
+        };
+
+        image.src = load_event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+document.getElementById("process_button").addEventListener("click", function() {
+    ritchey_image_colour_spacing_process_image();
+});
+
+function ritchey_image_colour_spacing_process_image() {
+    if (ritchey_image_colour_spacing_loaded_image == null) {
+        return;
+    }
+
+    var spacing = parseInt(document.getElementById("spacing_input").value, 10);
+
+    if (isNaN(spacing) == true || spacing < 1) {
+        spacing = 1;
+        document.getElementById("spacing_input").value = "1";
+    }
+
+    var canvas = document.getElementById("work_canvas");
+    var context = canvas.getContext("2d", { willReadFrequently: true });
+
+    canvas.width = ritchey_image_colour_spacing_loaded_image.naturalWidth;
+    canvas.height = ritchey_image_colour_spacing_loaded_image.naturalHeight;
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(ritchey_image_colour_spacing_loaded_image, 0, 0);
+
+    var image_data = context.getImageData(0, 0, canvas.width, canvas.height);
+    var data = image_data.data;
+
+    var colour_map = {};
+    var next_colour_number = 0xFFFFFE;
+    var overflow_colour = [255, 255, 255];
+
+    for (var i = 0; i < data.length; i += 4) {
+        var red = data[i];
+        var green = data[i + 1];
+        var blue = data[i + 2];
+
+        var key = red + "," + green + "," + blue;
+
+        if (colour_map[key] == null) {
+            if (next_colour_number >= 0) {
+                var hex_colour = ritchey_image_colour_spacing_number_to_rgb(next_colour_number);
+                colour_map[key] = hex_colour;
+                next_colour_number = next_colour_number - spacing;
+            } else {
+                colour_map[key] = overflow_colour;
+            }
+        }
+
+        data[i] = colour_map[key][0];
+        data[i + 1] = colour_map[key][1];
+        data[i + 2] = colour_map[key][2];
+    }
+
+    context.putImageData(image_data, 0, 0);
+
+    document.getElementById("modified_image").src = canvas.toDataURL("image/png");
+}
+
+function ritchey_image_colour_spacing_number_to_rgb(number_value) {
+    var red = (number_value >> 16) & 255;
+    var green = (number_value >> 8) & 255;
+    var blue = number_value & 255;
+
+    return [red, green, blue];
+}
+
+function ritchey_image_colour_spacing_resize_image(direction) {
+    if (direction == "+") {
+        ritchey_image_colour_spacing_current_height = ritchey_image_colour_spacing_current_height + 10;
+    }
+
+    if (direction == "-") {
+        ritchey_image_colour_spacing_current_height = ritchey_image_colour_spacing_current_height - 10;
+    }
+
+    if (ritchey_image_colour_spacing_current_height < 10) {
+        ritchey_image_colour_spacing_current_height = 10;
+    }
+
+    var images = document.getElementsByClassName("display_image");
+
+    for (var i = 0; i < images.length; i++) {
+        images[i].style.height = ritchey_image_colour_spacing_current_height + "vh";
+        images[i].style.width = "auto";
+    }
+}
+</script>
+
+</body>
+</html>

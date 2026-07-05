@@ -1,0 +1,9 @@
+# Meta
+
+Name: Ritchey&AI Various Tools And Resources
+Implementation: 1783283936
+Version: 0.1
+Release Type: Working Draft (WD)
+Long Identifier: Ritchey&AI Various Tools And Resources i1783283936 v0.1
+Short Identifier: R&AIVTARi1783283936v0.1
+Author: James Daniel Marrs Ritchey

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Regex Search Tool</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			margin: 20px;
+			background: #f4f4f4;
+			color: #222;
+		}
+
+		h1 {
+			margin-top: 0;
+		}
+
+		label {
+			display: block;
+			margin-top: 15px;
+			font-weight: bold;
+		}
+
+		textarea,
+		input,
+		select,
+		button {
+			width: 100%;
+			box-sizing: border-box;
+			font-size: 16px;
+			margin-top: 6px;
+			padding: 8px;
+		}
+
+		textarea {
+			min-height: 160px;
+			resize: vertical;
+		}
+
+		button {
+			margin-top: 15px;
+			cursor: pointer;
+			font-weight: bold;
+		}
+
+		#results_box {
+			white-space: pre-wrap;
+			background: white;
+			border: 1px solid #999;
+			padding: 12px;
+			min-height: 180px;
+			margin-top: 8px;
+		}
+
+		.small_note {
+			font-size: 14px;
+			color: #555;
+			margin-top: 5px;
+		}
+	</style>
+</head>
+<body>
+
+	<h1>Regex Section Finder</h1>
+
+	<label for="source_text">Paste Text</label>
+	<textarea id="source_text" placeholder="Paste the text you want to search here..."></textarea>
+
+	<label for="search_text">Search For</label>
+	<input id="search_text" type="text" placeholder="Enter text or regex search value">
+
+	<label for="regex_type">Regex Search Type</label>
+	<select id="regex_type">
+		<option value="sentence">Specific text and full sentence containing it</option>
+		<option value="line">Specific text and full line containing it</option>
+		<option value="paragraph">Specific text and full paragraph containing it</option>
+		<option value="word">Exact word match</option>
+		<option value="custom">Custom regex</option>
+	</select>
+
+	<div class="small_note">
+		For custom regex, enter the full regex pattern only. Flags used: g, i, m.
+	</div>
+
+	<button onclick="fun_regex_section_finder_search();">Search</button>
+
+	<label for="results_box">Results</label>
+	<div id="results_box"></div>
+
+	<script>
+		function fun_regex_section_finder_escape_regex(str_value) {
+			return str_value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		}
+
+		function fun_regex_section_finder_search() {
+			var str_source_text = document.getElementById("source_text").value;
+			var str_search_text = document.getElementById("search_text").value;
+			var str_regex_type = document.getElementById("regex_type").value;
+			var elm_results_box = document.getElementById("results_box");
+
+			var str_pattern = "";
+			var obj_regex = null;
+			var arr_matches = [];
+			var obj_match = null;
+
+			elm_results_box.textContent = "";
+
+			if (str_source_text == "") {
+				elm_results_box.textContent = "No source text was provided.";
+				return;
+			}
+
+			if (str_search_text == "") {
+				elm_results_box.textContent = "No search text was provided.";
+				return;
+			}
+
+			if (str_regex_type == "sentence") {
+				str_pattern = "[^.!?\\n]*" + fun_regex_section_finder_escape_regex(str_search_text) + "[^.!?\\n]*[.!?]?";
+			} else if (str_regex_type == "line") {
+				str_pattern = "^.*" + fun_regex_section_finder_escape_regex(str_search_text) + ".*$";
+			} else if (str_regex_type == "paragraph") {
+				str_pattern = "(?:^|\\n\\s*\\n)([^\\n]*(?:\\n(?!\\s*\\n)[^\\n]*)*" + fun_regex_section_finder_escape_regex(str_search_text) + "[^\\n]*(?:\\n(?!\\s*\\n)[^\\n]*)*)";
+			} else if (str_regex_type == "word") {
+				str_pattern = "\\b" + fun_regex_section_finder_escape_regex(str_search_text) + "\\b";
+			} else if (str_regex_type == "custom") {
+				str_pattern = str_search_text;
+			}
+
+			try {
+				obj_regex = new RegExp(str_pattern, "gim");
+			} catch (err) {
+				elm_results_box.textContent = "Invalid regex:\n" + err.message;
+				return;
+			}
+
+			while ((obj_match = obj_regex.exec(str_source_text)) !== null) {
+				if (str_regex_type == "paragraph" && obj_match[1] !== undefined) {
+					arr_matches.push(obj_match[1].trim());
+				} else {
+					arr_matches.push(obj_match[0].trim());
+				}
+
+				if (obj_match[0] == "") {
+					obj_regex.lastIndex++;
+				}
+			}
+
+			if (arr_matches.length == 0) {
+				elm_results_box.textContent = "No matches found.";
+				return;
+			}
+
+			elm_results_box.textContent = arr_matches.join("\n\n---\n\n");
+		}
+	</script>
+	<h2>Common Regex Examples</h2>
+
+	<table border="1" cellpadding="6" cellspacing="0" style="width:100%; background:white; border-collapse:collapse;">
+		<tr>
+			<th>#</th>
+			<th>Purpose</th>
+			<th>Regex</th>
+			<th>Example Match</th>
+		</tr>
+		<tr><td>1</td><td>Email address</td><td><code>[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}</code></td><td>name@example.com</td></tr>
+		<tr><td>2</td><td>URL</td><td><code>https?:\/\/[^\s]+</code></td><td>https://example.com/page</td></tr>
+		<tr><td>3</td><td>IPv4 address</td><td><code>\b(?:\d{1,3}\.){3}\d{1,3}\b</code></td><td>192.168.1.1</td></tr>
+		<tr><td>4</td><td>Date YYYY-MM-DD</td><td><code>\b\d{4}-\d{2}-\d{2}\b</code></td><td>2026-06-19</td></tr>
+		<tr><td>5</td><td>Date MM/DD/YYYY</td><td><code>\b\d{1,2}\/\d{1,2}\/\d{4}\b</code></td><td>06/19/2026</td></tr>
+		<tr><td>6</td><td>Time HH:MM</td><td><code>\b\d{1,2}:\d{2}\b</code></td><td>9:30</td></tr>
+		<tr><td>7</td><td>Phone number</td><td><code>\b\d{3}[-. ]?\d{3}[-. ]?\d{4}\b</code></td><td>555-123-4567</td></tr>
+		<tr><td>8</td><td>Canadian postal code</td><td><code>\b[A-Z]\d[A-Z][ -]?\d[A-Z]\d\b</code></td><td>V2L 1A1</td></tr>
+		<tr><td>9</td><td>US ZIP code</td><td><code>\b\d{5}(?:-\d{4})?\b</code></td><td>90210</td></tr>
+		<tr><td>10</td><td>Whole number</td><td><code>\b\d+\b</code></td><td>12345</td></tr>
+
+		<tr><td>11</td><td>Decimal number</td><td><code>\b\d+\.\d+\b</code></td><td>12.75</td></tr>
+		<tr><td>12</td><td>Negative number</td><td><code>-\d+(?:\.\d+)?</code></td><td>-42</td></tr>
+		<tr><td>13</td><td>Currency amount</td><td><code>\$\d+(?:,\d{3})*(?:\.\d{2})?</code></td><td>$1,299.99</td></tr>
+		<tr><td>14</td><td>Percentage</td><td><code>\b\d+(?:\.\d+)?%</code></td><td>45%</td></tr>
+		<tr><td>15</td><td>HTML tag</td><td><code>&lt;[^&gt;]+&gt;</code></td><td>&lt;div class="box"&gt;</td></tr>
+		<tr><td>16</td><td>Image tag</td><td><code>&lt;img\b[^&gt;]*&gt;</code></td><td>&lt;img src="image.jpg"&gt;</td></tr>
+		<tr><td>17</td><td>Image source</td><td><code>src=["'][^"']+["']</code></td><td>src="image.jpg"</td></tr>
+		<tr><td>18</td><td>HTML class value</td><td><code>class=["'][^"']+["']</code></td><td>class="content"</td></tr>
+		<tr><td>19</td><td>HTML ID value</td><td><code>id=["'][^"']+["']</code></td><td>id="main"</td></tr>
+		<tr><td>20</td><td>Hex colour</td><td><code>#[0-9a-fA-F]{3,6}\b</code></td><td>#ffcc00</td></tr>
+
+		<tr><td>21</td><td>CSS property line</td><td><code>[a-zA-Z-]+\s*:\s*[^;]+;</code></td><td>color: red;</td></tr>
+		<tr><td>22</td><td>JavaScript function name</td><td><code>function\s+[a-zA-Z_$][a-zA-Z0-9_$]*</code></td><td>function myFunction</td></tr>
+		<tr><td>23</td><td>PHP variable</td><td><code>\$[a-zA-Z_][a-zA-Z0-9_]*</code></td><td>$my_variable</td></tr>
+		<tr><td>24</td><td>Quoted text</td><td><code>"[^"]*"</code></td><td>"hello world"</td></tr>
+		<tr><td>25</td><td>Single quoted text</td><td><code>'[^']*'</code></td><td>'hello world'</td></tr>
+		<tr><td>26</td><td>Text in parentheses</td><td><code>\([^)]*\)</code></td><td>(example)</td></tr>
+		<tr><td>27</td><td>Text in brackets</td><td><code>\[[^\]]*\]</code></td><td>[example]</td></tr>
+		<tr><td>28</td><td>Text in braces</td><td><code>\{[^}]*\}</code></td><td>{example}</td></tr>
+		<tr><td>29</td><td>Line starting with word</td><td><code>^Example.*$</code></td><td>Example text here</td></tr>
+		<tr><td>30</td><td>Line ending with word</td><td><code>^.*example$</code></td><td>this is an example</td></tr>
+
+		<tr><td>31</td><td>Blank lines</td><td><code>^\s*$</code></td><td>empty line</td></tr>
+		<tr><td>32</td><td>Non-blank lines</td><td><code>^.+$</code></td><td>Any text line</td></tr>
+		<tr><td>33</td><td>Repeated spaces</td><td><code> {2,}</code></td><td>two&nbsp;&nbsp;spaces</td></tr>
+		<tr><td>34</td><td>Leading whitespace</td><td><code>^\s+</code></td><td> spaces before text</td></tr>
+		<tr><td>35</td><td>Trailing whitespace</td><td><code>\s+$</code></td><td>text with spaces </td></tr>
+		<tr><td>36</td><td>Words only</td><td><code>\b[a-zA-Z]+\b</code></td><td>Example</td></tr>
+		<tr><td>37</td><td>Capitalized word</td><td><code>\b[A-Z][a-z]+\b</code></td><td>Canada</td></tr>
+		<tr><td>38</td><td>All caps word</td><td><code>\b[A-Z]{2,}\b</code></td><td>NASA</td></tr>
+		<tr><td>39</td><td>Filename with extension</td><td><code>\b[\w.-]+\.[a-zA-Z0-9]{2,5}\b</code></td><td>file_name.txt</td></tr>
+		<tr><td>40</td><td>Image filename</td><td><code>\b[\w.-]+\.(?:jpg|jpeg|png|gif|webp|svg)\b</code></td><td>image_1.jpg</td></tr>
+
+		<tr><td>41</td><td>PDF filename</td><td><code>\b[\w.-]+\.pdf\b</code></td><td>document.pdf</td></tr>
+		<tr><td>42</td><td>Markdown heading</td><td><code>^#{1,6}\s+.+$</code></td><td>## Heading</td></tr>
+		<tr><td>43</td><td>Markdown link</td><td><code>\[[^\]]+\]\([^)]+\)</code></td><td>[text](url)</td></tr>
+		<tr><td>44</td><td>Sentence</td><td><code>[^.!?]+[.!?]</code></td><td>This is a sentence.</td></tr>
+		<tr><td>45</td><td>Paragraph</td><td><code>(?:^|\n\s*\n)([\s\S]*?)(?=\n\s*\n|$)</code></td><td>A paragraph of text.</td></tr>
+		<tr><td>46</td><td>UUID</td><td><code>\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b</code></td><td>123e4567-e89b-12d3-a456-426614174000</td></tr>
+		<tr><td>47</td><td>MD5 hash</td><td><code>\b[a-fA-F0-9]{32}\b</code></td><td>d41d8cd98f00b204e9800998ecf8427e</td></tr>
+		<tr><td>48</td><td>SHA-256 hash</td><td><code>\b[a-fA-F0-9]{64}\b</code></td><td>64 hex characters</td></tr>
+		<tr><td>49</td><td>Base64-like text</td><td><code>\b[A-Za-z0-9+/]+={0,2}\b</code></td><td>SGVsbG8=</td></tr>
+		<tr><td>50</td><td>Sentence containing word</td><td><code>[^.!?\n]*example[^.!?\n]*[.!?]?</code></td><td>This is an example sentence.</td></tr>
+	</table>
+	
+	<h2>Regex for Informational Chunks of Text</h2>
+
+<table border="1" cellpadding="6" cellspacing="0" style="width:100%; background:white; border-collapse:collapse;">
+	<tr>
+		<th>#</th>
+		<th>Purpose</th>
+		<th>Regex</th>
+		<th>Example Match</th>
+	</tr>
+
+	<tr><td>1</td><td>Phrase, ignoring case/non-letters/line breaks</td><td><code>the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue</code></td><td>The water<br>is blue</td></tr>
+	<tr><td>2</td><td>Sentence containing phrase</td><td><code>[^.!?\n]*the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue[^.!?\n]*[.!?]?</code></td><td>The water is blue today.</td></tr>
+	<tr><td>3</td><td>Paragraph containing phrase</td><td><code>(?:^|\n\s*\n)[\s\S]*?the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue[\s\S]*?(?=\n\s*\n|$)</code></td><td>Full paragraph containing the phrase</td></tr>
+	<tr><td>4</td><td>Line containing phrase</td><td><code>^.*the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue.*$</code></td><td>The water is blue.</td></tr>
+
+	<tr><td>5</td><td>Text between two headings</td><td><code>Heading One[\s\S]*?Heading Two</code></td><td>Heading One ... Heading Two</td></tr>
+	<tr><td>6</td><td>Text after a heading until blank line</td><td><code>Heading Name\s*[\r\n]+[\s\S]*?(?=\n\s*\n|$)</code></td><td>Heading Name<br>content here</td></tr>
+	<tr><td>7</td><td>Markdown section under heading</td><td><code>^##\s+Heading Name[\s\S]*?(?=^##\s+|\z)</code></td><td>## Heading Name ...</td></tr>
+	<tr><td>8</td><td>HTML div block containing phrase</td><td><code>&lt;div\b[^&gt;]*&gt;[\s\S]*?the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue[\s\S]*?&lt;\/div&gt;</code></td><td>&lt;div&gt;The water is blue.&lt;/div&gt;</td></tr>
+	<tr><td>9</td><td>HTML paragraph containing phrase</td><td><code>&lt;p\b[^&gt;]*&gt;[\s\S]*?the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue[\s\S]*?&lt;\/p&gt;</code></td><td>&lt;p&gt;The water is blue.&lt;/p&gt;</td></tr>
+	<tr><td>10</td><td>Quoted chunk containing phrase</td><td><code>"[^"]*the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue[^"]*"</code></td><td>"The water is blue."</td></tr>
+
+	<tr><td>11</td><td>Sentence containing any of several terms</td><td><code>[^.!?\n]*(water|ocean|lake|river)[^.!?\n]*[.!?]?</code></td><td>The ocean was calm.</td></tr>
+	<tr><td>12</td><td>Paragraph containing any of several terms</td><td><code>(?:^|\n\s*\n)[\s\S]*?(water|ocean|lake|river)[\s\S]*?(?=\n\s*\n|$)</code></td><td>Full paragraph mentioning water</td></tr>
+	<tr><td>13</td><td>Sentence containing two terms in any order</td><td><code>[^.!?\n]*(?=.*water)(?=.*blue)[^.!?\n]*[.!?]?</code></td><td>The blue water was cold.</td></tr>
+	<tr><td>14</td><td>Paragraph containing two terms in any order</td><td><code>(?:^|\n\s*\n)(?=[\s\S]*?water)(?=[\s\S]*?blue)[\s\S]*?(?=\n\s*\n|$)</code></td><td>Paragraph containing both water and blue</td></tr>
+	<tr><td>15</td><td>Chunk around keyword, about 100 characters</td><td><code>.{0,100}water.{0,100}</code></td><td>Text before water text after</td></tr>
+
+	<tr><td>16</td><td>Chunk around phrase, about 250 characters</td><td><code>[\s\S]{0,250}the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue[\s\S]{0,250}</code></td><td>Nearby context around phrase</td></tr>
+	<tr><td>17</td><td>Bullet item containing phrase</td><td><code>^[\s*-]+.*the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue.*$</code></td><td>- The water is blue</td></tr>
+	<tr><td>18</td><td>Numbered item containing phrase</td><td><code>^\s*\d+[\.)]\s+.*the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue.*$</code></td><td>1. The water is blue</td></tr>
+	<tr><td>19</td><td>Definition-style line</td><td><code>^[^:\n]+:\s+.+$</code></td><td>Water: a clear liquid</td></tr>
+	<tr><td>20</td><td>Definition-style line containing term</td><td><code>^[^:\n]*water[^:\n]*:\s+.+$</code></td><td>Water: a clear liquid</td></tr>
+
+	<tr><td>21</td><td>Question and following answer</td><td><code>[^?]+\?[\s\S]*?(?=\n\s*\n|$)</code></td><td>What is water?<br>Water is...</td></tr>
+	<tr><td>22</td><td>Question containing keyword</td><td><code>[^?]*water[^?]*\?</code></td><td>Why is water blue?</td></tr>
+	<tr><td>23</td><td>Sentence starting with specific phrase</td><td><code>The water[\s\S]*?[.!?]</code></td><td>The water is blue.</td></tr>
+	<tr><td>24</td><td>Sentence ending with specific phrase</td><td><code>[^.!?\n]*is[^a-zA-Z]+blue[.!?]</code></td><td>The water is blue.</td></tr>
+	<tr><td>25</td><td>Several lines after matching phrase</td><td><code>.*the[^a-zA-Z]+water[^a-zA-Z]+is[^a-zA-Z]+blue.*(?:\n.*){0,5}</code></td><td>Match plus next 5 lines</td></tr>
+</table>
+</body>
+</html>

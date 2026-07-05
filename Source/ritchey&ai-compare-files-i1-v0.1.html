@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chunked File Difference Checker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f4f4f4;
+      color: #222;
+    }
+
+    .wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .file-row,
+    .option-row {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input[type="file"],
+    input[type="number"] {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 10px 18px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #1f6feb;
+      color: white;
+    }
+
+    button:hover {
+      background: #1757b8;
+    }
+
+    button:disabled {
+      background: #9aa7b8;
+      cursor: not-allowed;
+    }
+
+    .result,
+    .status {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+
+    .result {
+      background: #f0f6ff;
+    }
+
+    .status {
+      background: #f8f8f8;
+    }
+
+    .good {
+      color: #0a7a22;
+      font-weight: bold;
+    }
+
+    .bad {
+      color: #b00020;
+      font-weight: bold;
+    }
+
+    .neutral {
+      color: #333;
+      font-weight: bold;
+    }
+
+    progress {
+      width: 100%;
+      height: 22px;
+      margin-top: 12px;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Chunked File Difference Checker</h1>
+    <p>
+      Select two files. This version compares them in chunks, so it works better for large files.
+    </p>
+
+    <div class="file-row">
+      <label for="file1">First file</label>
+      <input type="file" id="file1">
+    </div>
+
+    <div class="file-row">
+      <label for="file2">Second file</label>
+      <input type="file" id="file2">
+    </div>
+
+    <div class="option-row">
+      <label for="chunkSize">Chunk size in bytes</label>
+      <input type="number" id="chunkSize" min="1024" step="1024" value="1048576">
+      <div class="small">Default: 1048576 bytes (1 MB)</div>
+    </div>
+
+    <button id="compareButton">Compare Files</button>
+
+    <progress id="progressBar" value="0" max="100"></progress>
+
+    <div id="status" class="status neutral">No comparison running.</div>
+    <div id="result" class="result">No comparison run yet.</div>
+  </div>
+
+  <script>
+    const file1Input_obj = document.getElementById("file1");
+    const file2Input_obj = document.getElementById("file2");
+    const chunkSizeInput_obj = document.getElementById("chunkSize");
+    const compareButton_obj = document.getElementById("compareButton");
+    const progressBar_obj = document.getElementById("progressBar");
+    const status_obj = document.getElementById("status");
+    const result_obj = document.getElementById("result");
+
+    function setStatus_fn(message_str, className_str) {
+      status_obj.className = "status " + className_str;
+      status_obj.textContent = message_str;
+    }
+
+    function setResult_fn(message_str, className_str) {
+      result_obj.className = "result " + className_str;
+      result_obj.textContent = message_str;
+    }
+
+    async function readBlobAsUint8Array_fn(blob_obj) {
+      const arrayBuffer_obj = await blob_obj.arrayBuffer();
+      return new Uint8Array(arrayBuffer_obj);
+    }
+
+    function formatBytes_fn(bytes_num) {
+      if (bytes_num < 1024) {
+        return bytes_num + " bytes";
+      }
+
+      if (bytes_num < 1024 * 1024) {
+        return (bytes_num / 1024).toFixed(2) + " KB";
+      }
+
+      if (bytes_num < 1024 * 1024 * 1024) {
+        return (bytes_num / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      return (bytes_num / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    }
+
+    async function compareFilesInChunks_fn(file1_obj, file2_obj, chunkSize_num) {
+      if (file1_obj.size !== file2_obj.size) {
+        return {
+          identical_bol: false,
+          message_str:
+            "The files are different.\n\n" +
+            "Their sizes differ.\n" +
+            "File 1 size: " + file1_obj.size + " bytes (" + formatBytes_fn(file1_obj.size) + ")\n" +
+            "File 2 size: " + file2_obj.size + " bytes (" + formatBytes_fn(file2_obj.size) + ")"
+        };
+      }
+
+      const totalSize_num = file1_obj.size;
+      let offset_num = 0;
+      let chunkIndex_num = 0;
+
+      if (totalSize_num === 0) {
+        progressBar_obj.value = 100;
+        return {
+          identical_bol: true,
+          message_str: "The files are identical.\n\nBoth files are empty."
+        };
+      }
+
+      while (offset_num < totalSize_num) {
+        const endOffset_num = Math.min(offset_num + chunkSize_num, totalSize_num);
+
+        setStatus_fn(
+          "Comparing chunk " + (chunkIndex_num + 1) +
+          "\nBytes " + offset_num + " to " + (endOffset_num - 1) +
+          " of " + (totalSize_num - 1),
+          "neutral"
+        );
+
+        const blob1_obj = file1_obj.slice(offset_num, endOffset_num);
+        const blob2_obj = file2_obj.slice(offset_num, endOffset_num);
+
+        const bytes1_arr = await readBlobAsUint8Array_fn(blob1_obj);
+        const bytes2_arr = await readBlobAsUint8Array_fn(blob2_obj);
+
+        for (let byteIndex_num = 0; byteIndex_num < bytes1_arr.length; byteIndex_num++) {
+          if (bytes1_arr[byteIndex_num] !== bytes2_arr[byteIndex_num]) {
+            const absoluteOffset_num = offset_num + byteIndex_num;
+
+            progressBar_obj.value = (endOffset_num / totalSize_num) * 100;
+
+            return {
+              identical_bol: false,
+              message_str:
+                "The files are different.\n\n" +
+                "First differing byte offset: " + absoluteOffset_num + "\n" +
+                "File 1 byte value: " + bytes1_arr[byteIndex_num] + "\n" +
+                "File 2 byte value: " + bytes2_arr[byteIndex_num] + "\n" +
+                "Chunk size used: " + chunkSize_num + " bytes"
+            };
+          }
+        }
+
+        offset_num = endOffset_num;
+        chunkIndex_num++;
+
+        progressBar_obj.value = (offset_num / totalSize_num) * 100;
+
+        await new Promise(function(resolve_fn) {
+          setTimeout(resolve_fn, 0);
+        });
+      }
+
+      return {
+        identical_bol: true,
+        message_str:
+          "The files are identical.\n\n" +
+          "Same size and no differing bytes were found.\n" +
+          "Compared in chunks of " + chunkSize_num + " bytes."
+      };
+    }
+
+    async function runComparison_fn() {
+      const file1_obj = file1Input_obj.files[0];
+      const file2_obj = file2Input_obj.files[0];
+      const chunkSize_num = Number(chunkSizeInput_obj.value);
+
+      if (!file1_obj || !file2_obj) {
+        setResult_fn("Please select both files first.", "neutral");
+        return;
+      }
+
+      if (!Number.isInteger(chunkSize_num) || chunkSize_num < 1024) {
+        setResult_fn("Please enter a valid chunk size of at least 1024 bytes.", "bad");
+        return;
+      }
+
+      compareButton_obj.disabled = true;
+      progressBar_obj.value = 0;
+      setStatus_fn("Starting comparison...", "neutral");
+      setResult_fn("Comparing files...", "neutral");
+
+      try {
+        const resultCompare_obj = await compareFilesInChunks_fn(file1_obj, file2_obj, chunkSize_num);
+
+        if (resultCompare_obj.identical_bol) {
+          setStatus_fn("Comparison complete.", "good");
+          setResult_fn(resultCompare_obj.message_str, "good");
+        } else {
+          setStatus_fn("Difference found.", "bad");
+          setResult_fn(resultCompare_obj.message_str, "bad");
+        }
+      } catch (error_obj) {
+        setStatus_fn("Comparison failed.", "bad");
+        setResult_fn("An error occurred while comparing the files:\n" + error_obj.message, "bad");
+      }
+
+      compareButton_obj.disabled = false;
+    }
+
+    compareButton_obj.addEventListener("click", runComparison_fn);
+  </script>
+</body>
+</html>

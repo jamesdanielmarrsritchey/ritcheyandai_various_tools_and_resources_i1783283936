@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Crop Image i1781926325</title>
+<style>
+body {
+	margin: 0;
+	font-family: Arial, sans-serif;
+	background: #222;
+	color: #fff;
+	text-align: center;
+}
+
+#controls {
+	padding: 10px;
+	background: #111;
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+button,
+input {
+	margin: 4px;
+	padding: 8px 12px;
+	font-size: 16px;
+}
+
+#imageArea {
+	height: calc(100vh - 70px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	position: relative;
+}
+
+#canvasWrapper {
+	position: relative;
+	display: inline-block;
+}
+
+canvas {
+	display: block;
+	max-height: calc(100vh - 90px);
+	max-width: 95vw;
+	width: auto;
+	height: auto;
+	cursor: crosshair;
+}
+
+#cropBox {
+	position: absolute;
+	border: 2px dashed white;
+	background: rgba(255, 255, 255, 0.15);
+	display: none;
+	pointer-events: none;
+	box-sizing: border-box;
+}
+</style>
+</head>
+<body>
+
+<div id="controls">
+	<input type="file" id="imageInput" accept="image/*">
+	<button id="cropButton">Crop</button>
+	<button id="resetButton">Reset</button>
+	<button id="downloadButton">Download PNG</button>
+</div>
+
+<div id="imageArea">
+	<div id="canvasWrapper">
+		<canvas id="imageCanvas"></canvas>
+		<div id="cropBox"></div>
+	</div>
+</div>
+
+<script>
+var imageInput = document.getElementById("imageInput");
+var canvas = document.getElementById("imageCanvas");
+var ctx = canvas.getContext("2d");
+var cropBox = document.getElementById("cropBox");
+var cropButton = document.getElementById("cropButton");
+var resetButton = document.getElementById("resetButton");
+var downloadButton = document.getElementById("downloadButton");
+
+var originalImage = null;
+var currentImage = null;
+
+var isDragging = false;
+var startX = 0;
+var startY = 0;
+var endX = 0;
+var endY = 0;
+
+imageInput.addEventListener("change", function () {
+	var file = imageInput.files[0];
+
+	if (file == null) {
+		return;
+	}
+
+	var reader = new FileReader();
+
+	reader.onload = function (event) {
+		var img = new Image();
+
+		img.onload = function () {
+			originalImage = img;
+			currentImage = img;
+			drawImageToCanvas(currentImage);
+			clearCropBox();
+		};
+
+		img.src = event.target.result;
+	};
+
+	reader.readAsDataURL(file);
+});
+
+function drawImageToCanvas(img) {
+	canvas.width = img.naturalWidth || img.width;
+	canvas.height = img.naturalHeight || img.height;
+
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+}
+
+canvas.addEventListener("mousedown", function (event) {
+	if (currentImage == null) {
+		return;
+	}
+
+	isDragging = true;
+
+	var point = getCanvasPoint(event);
+	startX = point.x;
+	startY = point.y;
+	endX = point.x;
+	endY = point.y;
+
+	updateCropBox();
+});
+
+canvas.addEventListener("mousemove", function (event) {
+	if (isDragging == false) {
+		return;
+	}
+
+	var point = getCanvasPoint(event);
+	endX = point.x;
+	endY = point.y;
+
+	updateCropBox();
+});
+
+window.addEventListener("mouseup", function () {
+	isDragging = false;
+});
+
+function getCanvasPoint(event) {
+	var rect = canvas.getBoundingClientRect();
+
+	var scaleX = canvas.width / rect.width;
+	var scaleY = canvas.height / rect.height;
+
+	var x = (event.clientX - rect.left) * scaleX;
+	var y = (event.clientY - rect.top) * scaleY;
+
+	if (x < 0) {
+		x = 0;
+	}
+
+	if (y < 0) {
+		y = 0;
+	}
+
+	if (x > canvas.width) {
+		x = canvas.width;
+	}
+
+	if (y > canvas.height) {
+		y = canvas.height;
+	}
+
+	return {
+		x: x,
+		y: y
+	};
+}
+
+function updateCropBox() {
+	var rect = canvas.getBoundingClientRect();
+
+	var displayScaleX = rect.width / canvas.width;
+	var displayScaleY = rect.height / canvas.height;
+
+	var left = Math.min(startX, endX) * displayScaleX;
+	var top = Math.min(startY, endY) * displayScaleY;
+	var width = Math.abs(endX - startX) * displayScaleX;
+	var height = Math.abs(endY - startY) * displayScaleY;
+
+	cropBox.style.display = "block";
+	cropBox.style.left = left + "px";
+	cropBox.style.top = top + "px";
+	cropBox.style.width = width + "px";
+	cropBox.style.height = height + "px";
+}
+
+cropButton.addEventListener("click", function () {
+	if (currentImage == null) {
+		alert("Please load an image first.");
+		return;
+	}
+
+	var cropLeft = Math.min(startX, endX);
+	var cropTop = Math.min(startY, endY);
+	var cropWidth = Math.abs(endX - startX);
+	var cropHeight = Math.abs(endY - startY);
+
+	if (cropWidth < 1 || cropHeight < 1) {
+		alert("Please drag over the image to select a crop area.");
+		return;
+	}
+
+	var tempCanvas = document.createElement("canvas");
+	var tempCtx = tempCanvas.getContext("2d");
+
+	tempCanvas.width = cropWidth;
+	tempCanvas.height = cropHeight;
+
+	tempCtx.drawImage(
+		canvas,
+		cropLeft,
+		cropTop,
+		cropWidth,
+		cropHeight,
+		0,
+		0,
+		cropWidth,
+		cropHeight
+	);
+
+	var croppedImage = new Image();
+
+	croppedImage.onload = function () {
+		currentImage = croppedImage;
+		drawImageToCanvas(currentImage);
+		clearCropBox();
+	};
+
+	croppedImage.src = tempCanvas.toDataURL("image/png");
+});
+
+resetButton.addEventListener("click", function () {
+	if (originalImage == null) {
+		return;
+	}
+
+	currentImage = originalImage;
+	drawImageToCanvas(currentImage);
+	clearCropBox();
+});
+
+downloadButton.addEventListener("click", function () {
+	if (currentImage == null) {
+		alert("Please load an image first.");
+		return;
+	}
+
+	var link = document.createElement("a");
+	link.download = "cropped-image.png";
+	link.href = canvas.toDataURL("image/png");
+	link.click();
+});
+
+function clearCropBox() {
+	startX = 0;
+	startY = 0;
+	endX = 0;
+	endY = 0;
+
+	cropBox.style.display = "none";
+	cropBox.style.left = "0px";
+	cropBox.style.top = "0px";
+	cropBox.style.width = "0px";
+	cropBox.style.height = "0px";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Flowchart Builder</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #ddd;
+    }
+
+    #main_panel,
+    #element_panel,
+    #draw_panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        background: #222;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        box-sizing: border-box;
+        z-index: 9999;
+        flex-wrap: wrap;
+    }
+
+    #main_panel {
+        top: 0;
+        min-height: 55px;
+    }
+
+    #element_panel {
+        top: 55px;
+        min-height: 65px;
+        background: #333;
+    }
+
+    #draw_panel {
+        top: 120px;
+        min-height: 55px;
+        background: #444;
+    }
+
+    input {
+        width: 75px;
+    }
+
+    button {
+        cursor: pointer;
+        padding: 5px 10px;
+    }
+
+    #page_area {
+        position: relative;
+        margin-top: 175px;
+        background: white;
+        overflow: hidden;
+        width: 100vw;
+        height: calc(100vh - 175px);
+    }
+
+    #draw_canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 9000;
+        display: none;
+        background: transparent;
+        cursor: crosshair;
+    }
+
+    .diagram_item {
+        position: absolute;
+        left: 50px;
+        top: 50px;
+        width: 180px;
+        height: 70px;
+        background: white;
+        color: black;
+        border: 2px solid black;
+        padding: 10px;
+        box-sizing: border-box;
+        font-size: 16px;
+        overflow: auto;
+        transform-origin: center center;
+        cursor: pointer;
+    }
+
+    .connector_item {
+        position: absolute;
+        left: 100px;
+        top: 100px;
+        width: 120px;
+        height: 12px;
+        background: black;
+        color: black;
+        border: none;
+        transform-origin: center center;
+        cursor: pointer;
+    }
+
+    .selected_element {
+        outline: 3px dashed #777;
+        outline-offset: 3px;
+    }
+
+    .element_id_label {
+        position: absolute;
+        left: 0;
+        top: -20px;
+        font-size: 12px;
+        color: #333;
+        background: #eee;
+        border: 1px solid #999;
+        padding: 1px 4px;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    
+@media print {
+
+    #main_panel,
+    #element_panel,
+    #draw_panel {
+        display: none !important;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: white !important;
+    }
+
+    #page_area {
+        margin-top: 0 !important;
+        overflow: visible !important;
+    }
+
+    .selected_element {
+        outline: none !important;
+    }
+
+    .element_id_label {
+        display: none !important;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div id="main_panel">
+    <label>Page Width:</label>
+    <input id="page_width_input" type="number">
+
+    <label>Page Height:</label>
+    <input id="page_height_input" type="number">
+
+    <button onclick="applyPageSize()">Apply Size</button>
+
+    <button onclick="createItem()">Create Item</button>
+
+    <button onclick="createConnector()">Connector</button>
+
+    <label>Font Size:</label>
+    <input id="font_size_input" type="number" value="16">
+
+    <button onclick="applyFontSize()">Apply Font Size</button>
+</div>
+
+<div id="element_panel">
+    <label>ID:</label>
+    <input id="element_id_input" type="text">
+
+    <label>X:</label>
+    <input id="element_x_input" type="number">
+
+    <label>Y:</label>
+    <input id="element_y_input" type="number">
+
+    <label>Width:</label>
+    <input id="element_width_input" type="number">
+
+    <label>Height:</label>
+    <input id="element_height_input" type="number">
+
+    <label>Rotate:</label>
+    <input id="element_rotation_input" type="number">
+
+    <label>BG:</label>
+    <input id="element_bg_input" type="text" value="#FFFFFF">
+
+    <label>Text:</label>
+    <input id="element_text_input" type="text" value="#000000">
+
+    <button onclick="applyElementChanges()">Apply Element</button>
+    <button onclick="deleteSelectedElement()">Delete Element</button>
+</div>
+
+<div id="draw_panel">
+    <button onclick="toggleDrawLayer()">Show/Hide Draw Layer</button>
+    <button onclick="resetDrawLayer()">Reset Draw Layer</button>
+
+    <label>Pen Colour:</label>
+    <input id="pen_colour_input" type="text" value="#FFFF00">
+
+    <label>Pen Size:</label>
+    <input id="pen_size_input" type="number" value="18">
+</div>
+
+<div id="page_area">
+    <canvas id="draw_canvas"></canvas>
+</div>
+
+<script>
+var page_area = document.getElementById("page_area");
+var draw_canvas = document.getElementById("draw_canvas");
+var draw_context = draw_canvas.getContext("2d");
+
+var page_width_input = document.getElementById("page_width_input");
+var page_height_input = document.getElementById("page_height_input");
+var font_size_input = document.getElementById("font_size_input");
+
+var element_id_input = document.getElementById("element_id_input");
+var element_x_input = document.getElementById("element_x_input");
+var element_y_input = document.getElementById("element_y_input");
+var element_width_input = document.getElementById("element_width_input");
+var element_height_input = document.getElementById("element_height_input");
+var element_rotation_input = document.getElementById("element_rotation_input");
+var element_bg_input = document.getElementById("element_bg_input");
+var element_text_input = document.getElementById("element_text_input");
+
+var pen_colour_input = document.getElementById("pen_colour_input");
+var pen_size_input = document.getElementById("pen_size_input");
+
+var current_font_size = 16;
+var is_drawing = false;
+var draw_layer_visible = false;
+
+window.addEventListener("load", function () {
+    page_width_input.value = window.innerWidth;
+    page_height_input.value = window.innerHeight - 175;
+
+    resizeDrawCanvas();
+});
+
+function createRandomId() {
+    var id_value = "";
+
+    do {
+        id_value = String(Math.floor(100000 + Math.random() * 900000));
+    } while (document.querySelector("[data-element-id='" + id_value + "']") !== null);
+
+    return id_value;
+}
+
+function applyPageSize() {
+    var new_width = parseInt(page_width_input.value, 10);
+    var new_height = parseInt(page_height_input.value, 10);
+
+    if (isNaN(new_width) == false && new_width > 0) {
+        page_area.style.width = new_width + "px";
+    }
+
+    if (isNaN(new_height) == false && new_height > 0) {
+        page_area.style.height = new_height + "px";
+    }
+
+    resizeDrawCanvas();
+}
+
+function resizeDrawCanvas() {
+    var old_canvas = document.createElement("canvas");
+    var old_context = old_canvas.getContext("2d");
+
+    old_canvas.width = draw_canvas.width;
+    old_canvas.height = draw_canvas.height;
+
+    old_context.drawImage(draw_canvas, 0, 0);
+
+    draw_canvas.width = page_area.offsetWidth;
+    draw_canvas.height = page_area.offsetHeight;
+
+    draw_canvas.style.width = page_area.offsetWidth + "px";
+    draw_canvas.style.height = page_area.offsetHeight + "px";
+
+    draw_context = draw_canvas.getContext("2d");
+    draw_context.drawImage(old_canvas, 0, 0);
+}
+
+function applyFontSize() {
+    var new_font_size = parseInt(font_size_input.value, 10);
+
+    if (isNaN(new_font_size) == true || new_font_size < 1) {
+        return;
+    }
+
+    current_font_size = new_font_size;
+
+    var items = document.getElementsByClassName("diagram_item");
+
+    for (var i = 0; i < items.length; i++) {
+        items[i].style.fontSize = current_font_size + "px";
+    }
+}
+
+function createItem() {
+    var item = document.createElement("div");
+    var id_value = createRandomId();
+
+    item.className = "diagram_item";
+    item.contentEditable = "true";
+    item.dataset.elementId = id_value;
+    item.dataset.rotation = "0";
+    item.innerText = "Type here";
+    item.style.fontSize = current_font_size + "px";
+
+    addIdLabel(item, id_value);
+
+    item.addEventListener("click", function (event) {
+        event.stopPropagation();
+        selectElement(item);
+    });
+
+    page_area.appendChild(item);
+    selectElement(item);
+}
+
+function createConnector() {
+    var connector = document.createElement("div");
+    var id_value = createRandomId();
+
+    connector.className = "connector_item";
+    connector.dataset.elementId = id_value;
+    connector.dataset.rotation = "0";
+
+    addIdLabel(connector, id_value);
+
+    connector.addEventListener("click", function (event) {
+        event.stopPropagation();
+        selectElement(connector);
+    });
+
+    page_area.appendChild(connector);
+    selectElement(connector);
+}
+
+function addIdLabel(element, id_value) {
+    var label = document.createElement("div");
+
+    label.className = "element_id_label";
+    label.innerText = "ID: " + id_value;
+    label.contentEditable = "false";
+
+    element.appendChild(label);
+}
+
+function selectElement(element) {
+    clearSelectedElements();
+
+    element.classList.add("selected_element");
+
+    element_id_input.value = element.dataset.elementId;
+    element_x_input.value = parseInt(element.style.left || element.offsetLeft, 10);
+    element_y_input.value = parseInt(element.style.top || element.offsetTop, 10);
+    element_width_input.value = parseInt(element.style.width || element.offsetWidth, 10);
+    element_height_input.value = parseInt(element.style.height || element.offsetHeight, 10);
+    element_rotation_input.value = element.dataset.rotation || "0";
+    element_bg_input.value = rgbToHex(window.getComputedStyle(element).backgroundColor);
+    element_text_input.value = rgbToHex(window.getComputedStyle(element).color);
+}
+
+function clearSelectedElements() {
+    var selected = document.getElementsByClassName("selected_element");
+
+    while (selected.length > 0) {
+        selected[0].classList.remove("selected_element");
+    }
+}
+
+function findElementByIdValue(id_value) {
+    return document.querySelector("[data-element-id='" + id_value + "']");
+}
+
+function applyElementChanges() {
+    var id_value = element_id_input.value.trim();
+    var element = findElementByIdValue(id_value);
+
+    if (element === null) {
+        alert("No element found with that ID.");
+        return;
+    }
+
+    var x_value = parseInt(element_x_input.value, 10);
+    var y_value = parseInt(element_y_input.value, 10);
+    var width_value = parseInt(element_width_input.value, 10);
+    var height_value = parseInt(element_height_input.value, 10);
+    var rotation_value = parseFloat(element_rotation_input.value);
+
+    if (isNaN(x_value) == false) {
+        element.style.left = x_value + "px";
+    }
+
+    if (isNaN(y_value) == false) {
+        element.style.top = y_value + "px";
+    }
+
+    if (isNaN(width_value) == false && width_value > 0) {
+        element.style.width = width_value + "px";
+    }
+
+    if (isNaN(height_value) == false && height_value > 0) {
+        element.style.height = height_value + "px";
+    }
+
+    if (isNaN(rotation_value) == false) {
+        element.dataset.rotation = rotation_value;
+        element.style.transform = "rotate(" + rotation_value + "deg)";
+    }
+
+    if (isValidHexColour(element_bg_input.value) == true) {
+        element.style.backgroundColor = element_bg_input.value;
+    }
+
+    if (isValidHexColour(element_text_input.value) == true) {
+        element.style.color = element_text_input.value;
+    }
+
+    selectElement(element);
+}
+
+function deleteSelectedElement() {
+    var id_value = element_id_input.value.trim();
+    var element = findElementByIdValue(id_value);
+
+    if (element === null) {
+        alert("No element found with that ID.");
+        return;
+    }
+
+    element.remove();
+
+    element_id_input.value = "";
+    element_x_input.value = "";
+    element_y_input.value = "";
+    element_width_input.value = "";
+    element_height_input.value = "";
+    element_rotation_input.value = "";
+    element_bg_input.value = "#FFFFFF";
+    element_text_input.value = "#000000";
+}
+
+function toggleDrawLayer() {
+    if (draw_layer_visible == true) {
+        draw_layer_visible = false;
+        draw_canvas.style.display = "none";
+    } else {
+        draw_layer_visible = true;
+        draw_canvas.style.display = "block";
+        resizeDrawCanvas();
+    }
+}
+
+function resetDrawLayer() {
+    draw_context.clearRect(0, 0, draw_canvas.width, draw_canvas.height);
+}
+
+draw_canvas.addEventListener("mousedown", function (event) {
+    is_drawing = true;
+
+    var point = getCanvasPoint(event);
+
+    draw_context.beginPath();
+    draw_context.moveTo(point.x, point.y);
+});
+
+draw_canvas.addEventListener("mousemove", function (event) {
+    if (is_drawing == false) {
+        return;
+    }
+
+    var pen_size = parseInt(pen_size_input.value, 10);
+    var pen_colour = pen_colour_input.value;
+
+    if (isNaN(pen_size) == true || pen_size < 1) {
+        pen_size = 18;
+    }
+
+    if (isValidHexColour(pen_colour) == false) {
+        pen_colour = "#FFFF00";
+    }
+
+    var point = getCanvasPoint(event);
+
+    draw_context.lineWidth = pen_size;
+    draw_context.lineCap = "round";
+    draw_context.lineJoin = "round";
+    draw_context.strokeStyle = pen_colour;
+
+    draw_context.lineTo(point.x, point.y);
+    draw_context.stroke();
+});
+
+document.addEventListener("mouseup", function () {
+    is_drawing = false;
+});
+
+function getCanvasPoint(event) {
+    var rect = draw_canvas.getBoundingClientRect();
+
+    return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+    };
+}
+
+function isValidHexColour(value) {
+    var regex = /^#[0-9A-Fa-f]{6}$/;
+    return regex.test(value);
+}
+
+function rgbToHex(rgb_value) {
+    var parts = rgb_value.match(/\d+/g);
+
+    if (parts === null || parts.length < 3) {
+        return "#000000";
+    }
+
+    var r = parseInt(parts[0], 10);
+    var g = parseInt(parts[1], 10);
+    var b = parseInt(parts[2], 10);
+
+    return "#" + componentToHex(r) + componentToHex(g) + componentToHex(b);
+}
+
+function componentToHex(number_value) {
+    var hex_value = number_value.toString(16);
+
+    if (hex_value.length == 1) {
+        hex_value = "0" + hex_value;
+    }
+
+    return hex_value.toUpperCase();
+}
+
+page_area.addEventListener("click", function () {
+    clearSelectedElements();
+});
+</script>
+
+</body>
+</html>

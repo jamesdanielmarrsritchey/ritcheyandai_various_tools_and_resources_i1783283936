@@ -1,0 +1,136 @@
+:root {
+    --page-bg: #eef3f7;
+    --content-bg: #f8fbfd;
+    --content-border: #d8e2ea;
+    --text: #44515c;
+    --heading: #25313c;
+    --link: #2f72b8;
+    --footer-link: #72808c;
+
+    --font-main: Arial, Helvetica, sans-serif;
+
+    --content-font-size: 16px;
+    --menu-font-size: 18px;
+    --site-name-font-size: 28px;
+    --footer-font-size: 16px;
+
+    --page-padding: 5%;
+    --box-radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: var(--content-font-size);
+}
+
+header,
+main,
+footer {
+    padding-left: var(--page-padding);
+    padding-right: var(--page-padding);
+}
+
+header {
+    padding-top: 30px;
+}
+
+.site-name {
+    margin: 0 0 6px 0;
+    color: var(--heading);
+    font-size: var(--site-name-font-size);
+    font-weight: bold;
+}
+
+.top-menu {
+    margin-bottom: 24px;
+    font-size: var(--menu-font-size);
+}
+
+.top-menu a {
+    margin-right: 20px;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover,
+a:focus {
+    text-decoration: underline;
+}
+
+main {
+    flex: 1;
+}
+
+.content-box {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: var(--content-bg);
+    border: 1px solid var(--content-border);
+    border-radius: var(--box-radius);
+    line-height: 1.6;
+}
+
+.content-box h2,
+.content-box h3 {
+    color: var(--heading);
+}
+
+.content-box h2:first-child,
+.content-box h3:first-child,
+.content-box p:first-child {
+    margin-top: 0;
+}
+
+footer {
+    padding-top: 20px;
+    padding-bottom: 20px;
+    color: var(--footer-link);
+    font-size: var(--footer-font-size);
+    text-align: right;
+}
+
+footer a {
+    margin-left: 18px;
+    color: var(--footer-link);
+}
+
+body.theme-dark {
+    --page-bg: #111111;
+    --content-bg: #1b1b1b;
+    --content-border: #2d2d2d;
+    --text: #d5d5d5;
+    --heading: #f2f2f2;
+    --link: #6db8ff;
+    --footer-link: #9a9a9a;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.theme-auto {
+        --page-bg: #111111;
+        --content-bg: #1b1b1b;
+        --content-border: #2d2d2d;
+        --text: #d5d5d5;
+        --heading: #f2f2f2;
+        --link: #6db8ff;
+        --footer-link: #9a9a9a;
+    }
+}

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI View CSV Data</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #1e1e1e;
+    color: #f0f0f0;
+    margin: 20px;
+  }
+
+  h1 {
+    margin-top: 0;
+  }
+
+  textarea,
+  input,
+  button {
+    font-size: 16px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    box-sizing: border-box;
+    background: #111;
+    color: #f0f0f0;
+    border: 1px solid #555;
+    padding: 10px;
+  }
+
+  input {
+    background: #111;
+    color: #f0f0f0;
+    border: 1px solid #555;
+    padding: 8px;
+  }
+
+  button {
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+
+  .controls {
+    margin: 15px 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #2b2b2b;
+  }
+
+  th,
+  td {
+    border: 1px solid #555;
+    padding: 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #444;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #242424;
+  }
+
+  tbody tr.hidden {
+    display: none;
+  }
+
+  @media print {
+    body {
+      background: white;
+      color: black;
+      margin: 0;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .table-wrap {
+      overflow: visible;
+      margin: 0;
+    }
+
+    table {
+      color: black;
+      background: white;
+    }
+
+    th,
+    td {
+      border: 1px solid black;
+    }
+
+    th {
+      background: #ddd;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #eee;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <h1>Ritchey&AI View CSV Data</h1>
+
+  <p>Paste CSV data below, choose a delimiter, then search to isolate matching rows.</p>
+
+  <textarea id="csvInput" placeholder="Name,Age,City
+Alice,30,Vancouver
+Bob,25,Toronto"></textarea>
+
+  <div class="controls">
+    <label>
+      Delimiter:
+      <input id="delimiterInput" type="text" value="," size="4">
+    </label>
+
+    <button onclick="renderTable()">Create Table</button>
+
+    <label>
+      Search:
+      <input id="searchInput" type="text" placeholder="Search words...">
+    </label>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table id="csvTable"></table>
+</div>
+
+<script>
+var csvInput = document.getElementById("csvInput");
+var delimiterInput = document.getElementById("delimiterInput");
+var searchInput = document.getElementById("searchInput");
+var csvTable = document.getElementById("csvTable");
+
+var tableRows = [];
+
+function parseCSV(text, delimiter) {
+  var rows = [];
+  var row = [];
+  var cell = "";
+  var insideQuotes = false;
+
+  for (var i = 0; i < text.length; i++) {
+    var char = text[i];
+    var nextChar = text[i + 1];
+
+    if (char == '"') {
+      if (insideQuotes == true && nextChar == '"') {
+        cell += '"';
+        i++;
+      } else {
+        insideQuotes = !insideQuotes;
+      }
+    } else if (char == delimiter && insideQuotes == false) {
+      row.push(cell);
+      cell = "";
+    } else if ((char == "\n" || char == "\r") && insideQuotes == false) {
+      if (char == "\r" && nextChar == "\n") {
+        i++;
+      }
+
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+
+  row.push(cell);
+  rows.push(row);
+
+  return rows;
+}
+
+function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function getSearchWords(text) {
+  var normalized = normalizeText(text);
+
+  if (normalized == "") {
+    return [];
+  }
+
+  return normalized.split(/\s+/);
+}
+
+function renderTable() {
+  var text = csvInput.value;
+  var delimiter = delimiterInput.value;
+
+  if (delimiter == "") {
+    delimiter = ",";
+    delimiterInput.value = ",";
+  }
+
+  delimiter = delimiter[0];
+
+  var rows = parseCSV(text, delimiter);
+  csvTable.innerHTML = "";
+  tableRows = [];
+
+  if (rows.length == 0) {
+    return;
+  }
+
+  var maxColumns = 0;
+
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].length > maxColumns) {
+      maxColumns = rows[i].length;
+    }
+  }
+
+  var thead = document.createElement("thead");
+  var tbody = document.createElement("tbody");
+
+  var headerRow = document.createElement("tr");
+
+  for (var h = 0; h < maxColumns; h++) {
+    var th = document.createElement("th");
+    th.textContent = "Column " + (h + 1);
+    headerRow.appendChild(th);
+  }
+
+  thead.appendChild(headerRow);
+
+  for (var r = 0; r < rows.length; r++) {
+    var tr = document.createElement("tr");
+
+    for (var c = 0; c < maxColumns; c++) {
+      var td = document.createElement("td");
+
+      if (rows[r][c] !== undefined) {
+        td.textContent = rows[r][c];
+      } else {
+        td.textContent = "";
+      }
+
+      tr.appendChild(td);
+    }
+
+    tbody.appendChild(tr);
+    tableRows.push(tr);
+  }
+
+  csvTable.appendChild(thead);
+  csvTable.appendChild(tbody);
+
+  filterRows();
+}
+
+function filterRows() {
+  var searchWords = getSearchWords(searchInput.value);
+
+  for (var i = 0; i < tableRows.length; i++) {
+    var rowText = normalizeText(tableRows[i].textContent);
+    var showRow = true;
+
+    for (var w = 0; w < searchWords.length; w++) {
+      if (rowText.indexOf(searchWords[w]) == -1) {
+        showRow = false;
+      }
+    }
+
+    if (showRow == true) {
+      tableRows[i].classList.remove("hidden");
+    } else {
+      tableRows[i].classList.add("hidden");
+    }
+  }
+}
+
+searchInput.addEventListener("input", filterRows);
+delimiterInput.addEventListener("input", renderTable);
+csvInput.addEventListener("input", renderTable);
+
+renderTable();
+</script>
+
+</body>
+</html>

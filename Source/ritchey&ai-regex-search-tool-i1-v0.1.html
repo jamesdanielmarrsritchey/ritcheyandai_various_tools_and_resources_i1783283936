@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Regex Search Tool</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			margin: 20px;
+			background: #f4f4f4;
+			color: #222;
+		}
+
+		h1 {
+			margin-top: 0;
+		}
+
+		label {
+			display: block;
+			margin-top: 15px;
+			font-weight: bold;
+		}
+
+		textarea,
+		input,
+		select,
+		button {
+			width: 100%;
+			box-sizing: border-box;
+			font-size: 16px;
+			margin-top: 6px;
+			padding: 8px;
+		}
+
+		textarea {
+			min-height: 160px;
+			resize: vertical;
+		}
+
+		button {
+			margin-top: 15px;
+			cursor: pointer;
+			font-weight: bold;
+		}
+
+		#results_box {
+			white-space: pre-wrap;
+			background: white;
+			border: 1px solid #999;
+			padding: 12px;
+			min-height: 180px;
+			margin-top: 8px;
+		}
+
+		.small_note {
+			font-size: 14px;
+			color: #555;
+			margin-top: 5px;
+		}
+	</style>
+</head>
+<body>
+
+	<h1>Regex Section Finder</h1>
+
+	<label for="source_text">Paste Text</label>
+	<textarea id="source_text" placeholder="Paste the text you want to search here..."></textarea>
+
+	<label for="search_text">Search For</label>
+	<input id="search_text" type="text" placeholder="Enter text or regex search value">
+
+	<label for="regex_type">Regex Search Type</label>
+	<select id="regex_type">
+		<option value="sentence">Specific text and full sentence containing it</option>
+		<option value="line">Specific text and full line containing it</option>
+		<option value="paragraph">Specific text and full paragraph containing it</option>
+		<option value="word">Exact word match</option>
+		<option value="custom">Custom regex</option>
+	</select>
+
+	<div class="small_note">
+		For custom regex, enter the full regex pattern only. Flags used: g, i, m.
+	</div>
+
+	<button onclick="fun_regex_section_finder_search();">Search</button>
+
+	<label for="results_box">Results</label>
+	<div id="results_box"></div>
+
+	<script>
+		function fun_regex_section_finder_escape_regex(str_value) {
+			return str_value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		}
+
+		function fun_regex_section_finder_search() {
+			var str_source_text = document.getElementById("source_text").value;
+			var str_search_text = document.getElementById("search_text").value;
+			var str_regex_type = document.getElementById("regex_type").value;
+			var elm_results_box = document.getElementById("results_box");
+
+			var str_pattern = "";
+			var obj_regex = null;
+			var arr_matches = [];
+			var obj_match = null;
+
+			elm_results_box.textContent = "";
+
+			if (str_source_text == "") {
+				elm_results_box.textContent = "No source text was provided.";
+				return;
+			}
+
+			if (str_search_text == "") {
+				elm_results_box.textContent = "No search text was provided.";
+				return;
+			}
+
+			if (str_regex_type == "sentence") {
+				str_pattern = "[^.!?\\n]*" + fun_regex_section_finder_escape_regex(str_search_text) + "[^.!?\\n]*[.!?]?";
+			} else if (str_regex_type == "line") {
+				str_pattern = "^.*" + fun_regex_section_finder_escape_regex(str_search_text) + ".*$";
+			} else if (str_regex_type == "paragraph") {
+				str_pattern = "(?:^|\\n\\s*\\n)([^\\n]*(?:\\n(?!\\s*\\n)[^\\n]*)*" + fun_regex_section_finder_escape_regex(str_search_text) + "[^\\n]*(?:\\n(?!\\s*\\n)[^\\n]*)*)";
+			} else if (str_regex_type == "word") {
+				str_pattern = "\\b" + fun_regex_section_finder_escape_regex(str_search_text) + "\\b";
+			} else if (str_regex_type == "custom") {
+				str_pattern = str_search_text;
+			}
+
+			try {
+				obj_regex = new RegExp(str_pattern, "gim");
+			} catch (err) {
+				elm_results_box.textContent = "Invalid regex:\n" + err.message;
+				return;
+			}
+
+			while ((obj_match = obj_regex.exec(str_source_text)) !== null) {
+				if (str_regex_type == "paragraph" && obj_match[1] !== undefined) {
+					arr_matches.push(obj_match[1].trim());
+				} else {
+					arr_matches.push(obj_match[0].trim());
+				}
+
+				if (obj_match[0] == "") {
+					obj_regex.lastIndex++;
+				}
+			}
+
+			if (arr_matches.length == 0) {
+				elm_results_box.textContent = "No matches found.";
+				return;
+			}
+
+			elm_results_box.textContent = arr_matches.join("\n\n---\n\n");
+		}
+	</script>
+
+</body>
+</html>

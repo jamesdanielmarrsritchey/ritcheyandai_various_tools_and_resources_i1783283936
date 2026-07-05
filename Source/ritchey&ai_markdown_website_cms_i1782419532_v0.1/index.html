@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Website</title>
+<style>
+:root {
+    --bg: #ffffff;
+    --text: #111111;
+    --panel: #f2f2f2;
+    --link: #0645ad;
+    --border: #cccccc;
+}
+
+body.dark {
+    --bg: #111111;
+    --text: #eeeeee;
+    --panel: #1f1f1f;
+    --link: #7db7ff;
+    --border: #444444;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+#themeArea {
+    text-align: center;
+    padding: 15px 5%;
+    background: var(--panel);
+}
+
+#themeToggle {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    background: #ffd54a;
+    box-shadow:
+        0 0 20px rgba(255,215,80,0.6),
+        inset 0 0 8px rgba(255,255,255,0.7);
+}
+
+#themeToggle:hover {
+    transform: scale(1.08);
+}
+
+#themeToggle:active {
+    transform: scale(0.95);
+}
+
+#themeToggle.light::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: #fff7b5;
+}
+
+#themeToggle.light::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background:
+        repeating-conic-gradient(
+            transparent 0deg 12deg,
+            #ffd54a 12deg 18deg,
+            transparent 18deg 30deg
+        );
+    z-index: -1;
+}
+
+#themeToggle.dark {
+    background: #243044;
+    box-shadow:
+        0 0 18px rgba(180,210,255,0.20),
+        inset 0 0 10px rgba(255,255,255,0.08);
+}
+
+#themeToggle.dark::before {
+    content: "";
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    left: 15px;
+    top: 15px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 30% 30%,
+        #f8f8f8 0%,
+        #d9dde3 45%,
+        #b8bec8 75%,
+        #969da8 100%
+    );
+    box-shadow:
+        10px -5px 0 3px #243044,
+        inset -3px -3px 5px rgba(0,0,0,0.18),
+        inset 2px 2px 4px rgba(255,255,255,0.4);
+}
+
+#themeToggle.dark::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    left: 18px;
+    top: 18px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    box-shadow:
+        18px 8px rgba(255,255,255,0.85),
+        8px 24px rgba(255,255,255,0.8),
+        30px 18px rgba(255,255,255,0.9),
+        36px 9px rgba(255,255,255,0.75);
+}
+
+button {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 5%;
+}
+
+.site-name {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+nav a {
+    margin-right: 18px;
+    color: var(--link);
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    width: 90%;
+    box-sizing: border-box;
+    margin: 30px auto;
+    padding: 0;
+    flex: 1;
+}
+
+footer {
+    padding: 20px 5%;
+    text-align: center;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 20px 0;
+}
+
+th, td {
+    border: 1px solid var(--border);
+    padding: 8px;
+}
+
+th {
+    background: var(--panel);
+}
+
+code {
+    background: var(--panel);
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+pre {
+    background: var(--panel);
+    padding: 12px;
+    overflow-x: auto;
+}
+
+blockquote {
+    border-left: 4px solid var(--border);
+    margin-left: 0;
+    padding-left: 15px;
+    color: var(--text);
+}
+
+img {
+    max-width: 100%;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<div id="themeArea">
+    <button id="themeToggle" class="light" onclick="toggleTheme()" aria-label="Change theme"></button>
+</div>
+
+<header>
+    <div class="site-name" id="headerSiteName"></div>
+    <nav id="mainMenu"></nav>
+</header>
+
+<main id="content">
+    Loading...
+</main>
+
+<footer id="footerText"></footer>
+
+<script>
+// Edit these variables for your site
+var siteName = "Example Website";
+
+var menuLinks = [
+    { label: "Home", page: "home" },
+    { label: "About", page: "about" },
+    { label: "Tutorial", page: "tutorial" }
+];
+// End
+
+document.getElementById("headerSiteName").textContent = siteName;
+
+var menuHTML = "";
+
+for (var i = 0; i < menuLinks.length; i++) {
+    menuHTML += '<a href="?page=' + encodeURIComponent(menuLinks[i].page) + '">' +
+        escapeHTML(menuLinks[i].label) +
+        '</a>';
+}
+
+document.getElementById("mainMenu").innerHTML = menuHTML;
+
+var currentYear = new Date().getFullYear();
+document.getElementById("footerText").textContent = "© " + currentYear + " " + siteName;
+
+function toggleTheme() {
+
+    document.body.classList.toggle("dark");
+
+    var button = document.getElementById("themeToggle");
+
+    if (document.body.classList.contains("dark") == true) {
+
+        button.classList.remove("light");
+        button.classList.add("dark");
+        localStorage.setItem("theme", "dark");
+
+    } else {
+
+        button.classList.remove("dark");
+        button.classList.add("light");
+        localStorage.setItem("theme", "light");
+
+    }
+
+}
+
+/* Default is light mode unless the user previously selected dark mode. */
+if (localStorage.getItem("theme") == "dark") {
+
+    document.body.classList.add("dark");
+
+    var button = document.getElementById("themeToggle");
+    button.classList.remove("light");
+    button.classList.add("dark");
+
+} else {
+
+    document.body.classList.remove("dark");
+
+    var button = document.getElementById("themeToggle");
+    button.classList.remove("dark");
+    button.classList.add("light");
+
+}
+
+function getPageParameter() {
+    var params = new URLSearchParams(window.location.search);
+    return params.get("page");
+}
+
+var page = getPageParameter();
+
+if (page === null || page.trim() == "") {
+    window.location.href = "?page=home";
+} else {
+    loadMarkdownPage(page);
+}
+
+function loadMarkdownPage(pageName) {
+    pageName = cleanPageName(pageName);
+
+    if (pageName == "") {
+        show404();
+        return;
+    }
+
+    var fileName = capitalizeFirst(pageName) + ".md";
+
+    fetch(fileName)
+        .then(function(response) {
+            if (response.ok != true) {
+                throw new Error("Missing file");
+            }
+
+            return response.text();
+        })
+        .then(function(markdown) {
+            if (markdown.trim() == "") {
+                show404();
+                return;
+            }
+
+            document.getElementById("content").innerHTML = markdownToHTML(markdown);
+        })
+        .catch(function() {
+            show404();
+        });
+}
+
+function cleanPageName(value) {
+    return value.replace(/[^a-zA-Z0-9_-]/g, "");
+}
+
+function capitalizeFirst(value) {
+    if (value.length == 0) {
+        return value;
+    }
+
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function show404() {
+    document.getElementById("content").innerHTML =
+        "<h1>404. Page not found.</h1>" +
+        "<p>The resource you're looking for may have been moved, might have been deleted, or didn't exist in the first place.</p>";
+}
+
+function markdownToHTML(markdown) {
+    markdown = markdown.replace(/\r\n/g, "\n");
+
+    var lines = markdown.split("\n");
+    var html = "";
+    var inCodeBlock = false;
+    var codeText = "";
+    var inParagraph = false;
+    var listStack = [];
+
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+
+        if (line.trim().startsWith("```") == true) {
+            if (inCodeBlock == false) {
+                closeParagraph();
+                closeAllLists();
+                inCodeBlock = true;
+                codeText = "";
+            } else {
+                html += "<pre><code>" + escapeHTML(codeText) + "</code></pre>";
+                inCodeBlock = false;
+            }
+            continue;
+        }
+
+        if (inCodeBlock == true) {
+            codeText += line + "\n";
+            continue;
+        }
+
+        if (line.trim() == "") {
+            closeParagraph();
+            closeAllLists();
+            continue;
+        }
+
+        if (/^\s*\|.*\|\s*$/.test(line) == true && i + 1 < lines.length && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(lines[i + 1]) == true) {
+            closeParagraph();
+            closeAllLists();
+
+            var tableLines = [];
+            tableLines.push(line);
+            i++;
+
+            while (i + 1 < lines.length && /^\s*\|.*\|\s*$/.test(lines[i + 1]) == true) {
+                i++;
+                tableLines.push(lines[i]);
+            }
+
+            html += parseTable(tableLines);
+            continue;
+        }
+
+        var headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+
+        if (headingMatch !== null) {
+            closeParagraph();
+            closeAllLists();
+
+            var level = headingMatch[1].length;
+            html += "<h" + level + ">" + inlineMarkdown(headingMatch[2]) + "</h" + level + ">";
+            continue;
+        }
+
+        if (/^\s*---+\s*$/.test(line) == true) {
+            closeParagraph();
+            closeAllLists();
+            html += "<hr>";
+            continue;
+        }
+
+        if (/^\s*>\s?/.test(line) == true) {
+            closeParagraph();
+            closeAllLists();
+            html += "<blockquote>" + inlineMarkdown(line.replace(/^\s*>\s?/, "")) + "</blockquote>";
+            continue;
+        }
+
+        var listMatch = line.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+
+        if (listMatch !== null) {
+            closeParagraph();
+
+            var indent = Math.floor(listMatch[1].length / 2);
+            var marker = listMatch[2];
+            var text = listMatch[3];
+            var listType = /\d+\./.test(marker) == true ? "ol" : "ul";
+
+            adjustListStack(indent, listType);
+
+            html += "<li>" + inlineMarkdown(text) + "</li>";
+            continue;
+        }
+
+        closeAllLists();
+
+        if (inParagraph == false) {
+            html += "<p>";
+            inParagraph = true;
+        } else {
+            html += " ";
+        }
+
+        html += inlineMarkdown(line);
+
+    }
+
+    closeParagraph();
+    closeAllLists();
+
+    function closeParagraph() {
+        if (inParagraph == true) {
+            html += "</p>";
+            inParagraph = false;
+        }
+    }
+
+    function closeAllLists() {
+        while (listStack.length > 0) {
+            html += "</" + listStack.pop() + ">";
+        }
+    }
+
+    function adjustListStack(indent, listType) {
+        while (listStack.length > indent) {
+            html += "</" + listStack.pop() + ">";
+        }
+
+        if (listStack.length == indent) {
+            html += "<" + listType + ">";
+            listStack.push(listType);
+        } else if (listStack[listStack.length - 1] != listType) {
+            html += "</" + listStack.pop() + ">";
+            html += "<" + listType + ">";
+            listStack.push(listType);
+        }
+    }
+
+    return html;
+}
+
+function parseTable(lines) {
+    var headers = splitTableRow(lines[0]);
+    var html = "<table><thead><tr>";
+
+    for (var i = 0; i < headers.length; i++) {
+        html += "<th>" + inlineMarkdown(headers[i].trim()) + "</th>";
+    }
+
+    html += "</tr></thead><tbody>";
+
+    for (var r = 1; r < lines.length; r++) {
+        var cells = splitTableRow(lines[r]);
+        html += "<tr>";
+
+        for (var c = 0; c < headers.length; c++) {
+            var cellText = "";
+
+            if (c < cells.length) {
+                cellText = cells[c].trim();
+            }
+
+            html += "<td>" + inlineMarkdown(cellText) + "</td>";
+        }
+
+        html += "</tr>";
+    }
+
+    html += "</tbody></table>";
+    return html;
+}
+
+function splitTableRow(row) {
+    row = row.trim();
+
+    if (row.startsWith("|") == true) {
+        row = row.substring(1);
+    }
+
+    if (row.endsWith("|") == true) {
+        row = row.substring(0, row.length - 1);
+    }
+
+    return row.split("|");
+}
+
+function inlineMarkdown(text) {
+    text = escapeHTML(text);
+
+    text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
+    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
+    text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+    text = text.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+    text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+    text = text.replace(/___([^_]+)___/g, "<strong><em>$1</em></strong>");
+    text = text.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    text = text.replace(/_([^_]+)_/g, "<em>$1</em>");
+
+    text = text.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+    text = text.replace(/<u>(.*?)<\/u>/g, "<u>$1</u>");
+
+    return text;
+}
+
+function escapeHTML(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+</script>
+
+</body>
+</html>

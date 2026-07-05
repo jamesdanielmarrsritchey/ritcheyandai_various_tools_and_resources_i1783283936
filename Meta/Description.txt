@@ -1,0 +1,3 @@
+# Description
+
+Ritchey&AI Various Tools And Resources is a collection of various small scripts, programs, and other files. They are typically Working Draft (WD) releases (read "/Meta/Formatting Schemes/Ritchey Release Type Scheme v2.txt" for more information).

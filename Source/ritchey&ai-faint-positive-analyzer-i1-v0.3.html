@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Ritchey&AI Faint Positive Analyzer i1</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			margin: 20px;
+			line-height: 1.4;
+		}
+
+		.div_section {
+			margin-top: 20px;
+		}
+
+		#div_status {
+			margin-top: 20px;
+			padding: 12px;
+			border: 1px solid #999;
+			background: #eef;
+		}
+
+		canvas {
+			display: block;
+			margin-top: 10px;
+			border: 1px solid #999;
+			max-width: 100%;
+			height: auto;
+		}
+
+		#canvas_result {
+			width: 100%;
+			height: auto;
+		}
+
+		label {
+			display: inline-block;
+			margin-top: 10px;
+		}
+
+		button {
+			margin-top: 10px;
+			padding: 8px 12px;
+		}
+	</style>
+</head>
+<body>
+
+	<div>This tool is intended to help users examine suspected faint positives that are difficult to see. However, it can miss things, or wrongly interpret them, so use it at your own risk. It is highly experimental, and hasn't been tested against real world data-sets to determine its effectiveness. Using sensitivity levels of 100, and 50, and then comparing the results is recommended, rather than relying on a single result. While it uses the term red, it considers some non-reds to be red to (in theory) help compensate for lighting effects. This could create misleading results. Images need to be cropped to either the results area of the test, or the positive results area of the test. This tool does not provide an interpretation of the results.</div>
+
+	<h1>Ritchey&AI Faint Positive Analyzer i1</h1>
+
+	<input type="file" id="input_image_file" accept="image/*">
+
+	<br>
+
+	<label for="input_sensitivity_range">
+		Sensitivity:
+		<span id="span_sensitivity_value">100</span>
+	</label>
+	<br>
+	<input type="range" id="input_sensitivity_range" min="1" max="100" value="100">
+
+	<br>
+
+	<button type="button" id="button_analyse_image">Analyse Image</button>
+
+	<div id="div_status">No image analysed yet.</div>
+
+	<div class="div_section">
+		<h2>Original</h2>
+		<canvas id="canvas_original"></canvas>
+	</div>
+
+	<div class="div_section">
+		<h2>Result</h2>
+		<canvas id="canvas_result"></canvas>
+	</div>
+
+	<script>
+		function fun_convert_rgb_to_hsl_js_1(num_r, num_g, num_b) {
+			let num_r_normalized = num_r / 255;
+			let num_g_normalized = num_g / 255;
+			let num_b_normalized = num_b / 255;
+
+			let num_max = Math.max(num_r_normalized, num_g_normalized, num_b_normalized);
+			let num_min = Math.min(num_r_normalized, num_g_normalized, num_b_normalized);
+			let num_h = 0;
+			let num_s = 0;
+			let num_l = (num_max + num_min) / 2;
+
+			if (num_max !== num_min) {
+				let num_difference = num_max - num_min;
+
+				if (num_l > 0.5) {
+					num_s = num_difference / (2 - num_max - num_min);
+				}
+				else {
+					num_s = num_difference / (num_max + num_min);
+				}
+
+				if (num_max === num_r_normalized) {
+					num_h = (num_g_normalized - num_b_normalized) / num_difference;
+
+					if (num_g_normalized < num_b_normalized) {
+						num_h = num_h + 6;
+					}
+				}
+				else if (num_max === num_g_normalized) {
+					num_h = ((num_b_normalized - num_r_normalized) / num_difference) + 2;
+				}
+				else {
+					num_h = ((num_r_normalized - num_g_normalized) / num_difference) + 4;
+				}
+
+				num_h = num_h * 60;
+			}
+
+			return {
+				h: num_h,
+				s: num_s,
+				l: num_l
+			};
+		}
+
+		function fun_get_expanded_red_family_match_js_1(num_r, num_g, num_b, num_a, num_sensitivity) {
+			if (num_a === 0) {
+				return false;
+			}
+
+			let obj_hsl = fun_convert_rgb_to_hsl_js_1(num_r, num_g, num_b);
+			let num_h = obj_hsl.h;
+			let num_s = obj_hsl.s;
+			let num_l = obj_hsl.l;
+
+			let num_sensitivity_fraction = (num_sensitivity - 1) / 99;
+
+			let num_min_saturation_general = 0.18 - (0.12 * num_sensitivity_fraction);
+			let num_min_saturation_pale = 0.10 - (0.07 * num_sensitivity_fraction);
+			let num_max_lightness_general = 0.88 + (0.10 * num_sensitivity_fraction);
+			let num_min_red_advantage = 38 - (28 * num_sensitivity_fraction);
+
+			let num_highest_other_channel = Math.max(num_g, num_b);
+			let num_red_advantage = num_r - num_highest_other_channel;
+
+			let bool_in_primary_red_zone = (num_h <= 32 || num_h >= 338);
+			let bool_in_brownish_red_zone = (num_h >= 8 && num_h <= 28);
+			let bool_in_red_purple_zone = (num_h >= 300 && num_h <= 337);
+			let bool_in_pink_zone = (num_h >= 330 || num_h <= 15);
+
+			let bool_general_lightness_ok = num_l <= num_max_lightness_general;
+			let bool_general_saturation_ok = num_s >= num_min_saturation_general;
+			let bool_pale_saturation_ok = num_s >= num_min_saturation_pale;
+			let bool_red_advantage_ok = num_red_advantage >= num_min_red_advantage;
+
+			let bool_match_primary_red = false;
+			let bool_match_brownish_red = false;
+			let bool_match_red_purple = false;
+			let bool_match_pink = false;
+
+			if (
+				bool_in_primary_red_zone === true &&
+				bool_general_saturation_ok === true &&
+				bool_general_lightness_ok === true &&
+				(num_r >= num_g) &&
+				(num_r >= num_b) &&
+				(num_r >= 35)
+			) {
+				bool_match_primary_red = true;
+			}
+
+			if (
+				bool_in_brownish_red_zone === true &&
+				bool_general_saturation_ok === true &&
+				(num_l >= 0.08) &&
+				(num_l <= 0.70 + (0.15 * num_sensitivity_fraction)) &&
+				(num_r > num_g) &&
+				(num_g >= num_b) &&
+				(num_r >= 35)
+			) {
+				bool_match_brownish_red = true;
+			}
+
+			if (
+				bool_in_red_purple_zone === true &&
+				bool_general_saturation_ok === true &&
+				bool_general_lightness_ok === true &&
+				(num_r >= 35) &&
+				(num_b >= 20) &&
+				(num_r >= num_g) &&
+				(num_b >= num_g)
+			) {
+				bool_match_red_purple = true;
+			}
+
+			if (
+				bool_in_pink_zone === true &&
+				bool_pale_saturation_ok === true &&
+				(num_l >= 0.45) &&
+				(num_l <= 0.97) &&
+				(num_r >= 45) &&
+				(num_r >= num_g) &&
+				(num_r >= num_b)
+			) {
+				bool_match_pink = true;
+			}
+
+			if (bool_red_advantage_ok === true && (bool_match_primary_red || bool_match_brownish_red || bool_match_pink)) {
+				return true;
+			}
+
+			if (bool_match_red_purple === true) {
+				if ((num_r + num_b) / 2 > num_g + (8 - (6 * num_sensitivity_fraction))) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		async function fun_load_image_from_file_js_1(obj_file) {
+			try {
+				if (!(obj_file instanceof File)) {
+					return false;
+				}
+
+				let str_object_url = URL.createObjectURL(obj_file);
+
+				try {
+					let obj_image = new Image();
+
+					let obj_loaded_promise = new Promise(function(resolve, reject) {
+						obj_image.onload = function() {
+							resolve();
+						};
+
+						obj_image.onerror = function(obj_error) {
+							reject(obj_error);
+						};
+					});
+
+					obj_image.src = str_object_url;
+
+					await obj_loaded_promise;
+
+					return obj_image;
+				}
+				finally {
+					URL.revokeObjectURL(str_object_url);
+				}
+			}
+			catch (obj_error) {
+				console.error(obj_error);
+				return false;
+			}
+		}
+
+		function fun_draw_image_to_canvas_js_1(obj_canvas, obj_image) {
+			if (!(obj_canvas instanceof HTMLCanvasElement)) {
+				return false;
+			}
+
+			if (!(obj_image instanceof HTMLImageElement)) {
+				return false;
+			}
+
+			obj_canvas.width = obj_image.width;
+			obj_canvas.height = obj_image.height;
+
+			let obj_context = obj_canvas.getContext('2d');
+			obj_context.clearRect(0, 0, obj_canvas.width, obj_canvas.height);
+			obj_context.drawImage(obj_image, 0, 0);
+
+			return true;
+		}
+
+		function fun_build_cropped_red_detection_canvas_js_1(obj_source_canvas, obj_result_canvas, num_sensitivity) {
+			try {
+				if (!(obj_source_canvas instanceof HTMLCanvasElement)) {
+					return false;
+				}
+
+				if (!(obj_result_canvas instanceof HTMLCanvasElement)) {
+					return false;
+				}
+
+				let obj_source_context = obj_source_canvas.getContext('2d');
+				let obj_source_image_data = obj_source_context.getImageData(
+					0,
+					0,
+					obj_source_canvas.width,
+					obj_source_canvas.height
+				);
+
+				let arr_source_pixel_data = obj_source_image_data.data;
+				let num_source_width = obj_source_canvas.width;
+				let num_source_height = obj_source_canvas.height;
+
+				let num_match_count = 0;
+				let num_min_x = null;
+				let num_min_y = null;
+				let num_max_x = null;
+				let num_max_y = null;
+
+				let num_pixel_data_index = 0;
+
+				while (num_pixel_data_index < arr_source_pixel_data.length) {
+					let num_r = arr_source_pixel_data[num_pixel_data_index];
+					let num_g = arr_source_pixel_data[num_pixel_data_index + 1];
+					let num_b = arr_source_pixel_data[num_pixel_data_index + 2];
+					let num_a = arr_source_pixel_data[num_pixel_data_index + 3];
+
+					let bool_is_match = fun_get_expanded_red_family_match_js_1(
+						num_r,
+						num_g,
+						num_b,
+						num_a,
+						num_sensitivity
+					);
+
+					if (bool_is_match === true) {
+						let num_pixel_number = num_pixel_data_index / 4;
+						let num_x = num_pixel_number % num_source_width;
+						let num_y = Math.floor(num_pixel_number / num_source_width);
+
+						num_match_count = num_match_count + 1;
+
+						if (num_min_x === null || num_x < num_min_x) {
+							num_min_x = num_x;
+						}
+
+						if (num_max_x === null || num_x > num_max_x) {
+							num_max_x = num_x;
+						}
+
+						if (num_min_y === null || num_y < num_min_y) {
+							num_min_y = num_y;
+						}
+
+						if (num_max_y === null || num_y > num_max_y) {
+							num_max_y = num_y;
+						}
+					}
+
+					num_pixel_data_index = num_pixel_data_index + 4;
+				}
+
+				if (num_match_count === 0) {
+					obj_result_canvas.width = 1;
+					obj_result_canvas.height = 1;
+
+					let obj_empty_context = obj_result_canvas.getContext('2d');
+					obj_empty_context.clearRect(0, 0, 1, 1);
+
+					return {
+						width: num_source_width,
+						height: num_source_height,
+						match_count: 0,
+						red_detected: false,
+						crop_x: 0,
+						crop_y: 0,
+						crop_width: 0,
+						crop_height: 0
+					};
+				}
+
+				let num_crop_width = (num_max_x - num_min_x) + 1;
+				let num_crop_height = (num_max_y - num_min_y) + 1;
+
+				obj_result_canvas.width = num_crop_width;
+				obj_result_canvas.height = num_crop_height;
+
+				let obj_result_context = obj_result_canvas.getContext('2d');
+				let obj_result_image_data = obj_result_context.createImageData(num_crop_width, num_crop_height);
+				let arr_result_pixel_data = obj_result_image_data.data;
+
+				let num_crop_y = 0;
+
+				while (num_crop_y < num_crop_height) {
+					let num_crop_x = 0;
+
+					while (num_crop_x < num_crop_width) {
+						let num_source_x = num_min_x + num_crop_x;
+						let num_source_y = num_min_y + num_crop_y;
+						let num_source_pixel_index = ((num_source_y * num_source_width) + num_source_x) * 4;
+
+						let num_r = arr_source_pixel_data[num_source_pixel_index];
+						let num_g = arr_source_pixel_data[num_source_pixel_index + 1];
+						let num_b = arr_source_pixel_data[num_source_pixel_index + 2];
+						let num_a = arr_source_pixel_data[num_source_pixel_index + 3];
+
+						let bool_is_match = fun_get_expanded_red_family_match_js_1(
+							num_r,
+							num_g,
+							num_b,
+							num_a,
+							num_sensitivity
+						);
+
+						let num_result_pixel_index = ((num_crop_y * num_crop_width) + num_crop_x) * 4;
+
+						if (bool_is_match === true) {
+							arr_result_pixel_data[num_result_pixel_index] = 200;
+							arr_result_pixel_data[num_result_pixel_index + 1] = 60;
+							arr_result_pixel_data[num_result_pixel_index + 2] = 60;
+							arr_result_pixel_data[num_result_pixel_index + 3] = 255;
+						}
+						else {
+							arr_result_pixel_data[num_result_pixel_index] = 0;
+							arr_result_pixel_data[num_result_pixel_index + 1] = 180;
+							arr_result_pixel_data[num_result_pixel_index + 2] = 0;
+							arr_result_pixel_data[num_result_pixel_index + 3] = 255;
+						}
+
+						num_crop_x = num_crop_x + 1;
+					}
+
+					num_crop_y = num_crop_y + 1;
+				}
+
+				obj_result_context.putImageData(obj_result_image_data, 0, 0);
+
+				return {
+					width: num_source_width,
+					height: num_source_height,
+					match_count: num_match_count,
+					red_detected: true,
+					crop_x: num_min_x,
+					crop_y: num_min_y,
+					crop_width: num_crop_width,
+					crop_height: num_crop_height
+				};
+			}
+			catch (obj_error) {
+				console.error(obj_error);
+				return false;
+			}
+		}
+
+		function fun_update_sensitivity_label_js_1() {
+			let obj_range = document.getElementById('input_sensitivity_range');
+			let obj_span = document.getElementById('span_sensitivity_value');
+
+			obj_span.textContent = obj_range.value;
+		}
+
+		function fun_update_status_message_js_1(obj_result, num_sensitivity) {
+			let obj_div_status = document.getElementById('div_status');
+
+			if (obj_result === false) {
+				obj_div_status.textContent = 'Failed to analyse image.';
+				return;
+			}
+
+			if (obj_result.red_detected === true) {
+				obj_div_status.textContent =
+					'Possible red detected. Matching pixels found: ' +
+					obj_result.match_count +
+					'. Original image size: ' +
+					obj_result.width +
+					'x' +
+					obj_result.height +
+					'. Cropped result size: ' +
+					obj_result.crop_width +
+					'x' +
+					obj_result.crop_height +
+					'. Crop origin: x=' +
+					obj_result.crop_x +
+					', y=' +
+					obj_result.crop_y +
+					'. Sensitivity: ' +
+					num_sensitivity +
+					'.';
+			}
+			else {
+				obj_div_status.textContent =
+					'No red detected. Original image size: ' +
+					obj_result.width +
+					'x' +
+					obj_result.height +
+					'. Sensitivity: ' +
+					num_sensitivity +
+					'.';
+			}
+		}
+
+		document.getElementById('input_sensitivity_range').addEventListener('input', function() {
+			fun_update_sensitivity_label_js_1();
+		});
+
+		document.getElementById('button_analyse_image').addEventListener('click', async function() {
+			let obj_input = document.getElementById('input_image_file');
+			let obj_div_status = document.getElementById('div_status');
+			let obj_canvas_original = document.getElementById('canvas_original');
+			let obj_canvas_result = document.getElementById('canvas_result');
+			let num_sensitivity = Number(document.getElementById('input_sensitivity_range').value);
+
+			if (!obj_input.files || !obj_input.files[0]) {
+				obj_div_status.textContent = 'Please choose an image first.';
+				return;
+			}
+
+			obj_div_status.textContent = 'Analysing image...';
+
+			let obj_image = await fun_load_image_from_file_js_1(obj_input.files[0]);
+
+			if (obj_image === false) {
+				obj_div_status.textContent = 'Failed to load image.';
+				return;
+			}
+
+			let bool_drawn = fun_draw_image_to_canvas_js_1(obj_canvas_original, obj_image);
+
+			if (bool_drawn !== true) {
+				obj_div_status.textContent = 'Failed to draw original image.';
+				return;
+			}
+
+			let obj_result = fun_build_cropped_red_detection_canvas_js_1(
+				obj_canvas_original,
+				obj_canvas_result,
+				num_sensitivity
+			);
+
+			fun_update_status_message_js_1(obj_result, num_sensitivity);
+		});
+
+		fun_update_sensitivity_label_js_1();
+	</script>
+</body>
+</html>

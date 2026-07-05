@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Process Deprocess File i1782337229 v0.1</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #eee;
+    margin: 0;
+    padding: 20px;
+}
+
+.panel, .log {
+    background: #1e1e1e;
+    border: 1px solid #444;
+    padding: 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+}
+
+h1, h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+}
+
+input, button {
+    margin-top: 5px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%;
+    max-width: 650px;
+}
+
+button {
+    cursor: pointer;
+}
+
+.log {
+    white-space: pre-wrap;
+    font-family: monospace;
+    min-height: 120px;
+    overflow: auto;
+}
+
+.progress_outer {
+    width: 100%;
+    max-width: 650px;
+    height: 18px;
+    background: #333;
+    border: 1px solid #555;
+    margin-top: 10px;
+}
+
+.progress_inner {
+    height: 100%;
+    width: 0%;
+    background: #aaa;
+}
+</style>
+</head>
+<body>
+
+<h1>Ritchey&AI Process Deprocess File i1782337229 v0.1</h1>
+
+<div class="panel">
+    <h2>Process File</h2>
+
+    <label>File:</label>
+    <input type="file" id="process_file">
+
+    <label>Password:</label>
+    <input type="password" id="process_password">
+
+    <label>Encryption Loops:</label>
+    <input type="number" id="process_loops" value="1" min="1">
+
+    <label>Download Filename:</label>
+    <input type="text" id="process_filename" placeholder="Auto-generated if blank">
+
+    <button onclick="process_file_action()">Process File</button>
+
+    <div class="progress_outer">
+        <div class="progress_inner" id="process_progress"></div>
+    </div>
+</div>
+
+<div class="log" id="process_log">Process activity log...</div>
+
+<div class="panel">
+    <h2>Deprocess File</h2>
+
+    <label>File:</label>
+    <input type="file" id="deprocess_file">
+
+    <label>Password:</label>
+    <input type="password" id="deprocess_password">
+
+    <label>Encryption Loops:</label>
+    <input type="number" id="deprocess_loops" value="1" min="1">
+
+    <label>Download Filename:</label>
+    <input type="text" id="deprocess_filename" placeholder="Auto-generated if blank">
+
+    <button onclick="deprocess_file_action()">Deprocess File</button>
+
+    <div class="progress_outer">
+        <div class="progress_inner" id="deprocess_progress"></div>
+    </div>
+</div>
+
+<div class="log" id="deprocess_log">Deprocess activity log...</div>
+
+<script>
+function log_message(log_id, message) {
+    var log_element = document.getElementById(log_id);
+    log_element.textContent += "\n" + message;
+}
+
+function reset_log(log_id, message) {
+    var log_element = document.getElementById(log_id);
+    log_element.textContent = message;
+}
+
+function set_progress(progress_id, percent) {
+    var progress_element = document.getElementById(progress_id);
+    progress_element.style.width = percent + "%";
+}
+
+async function get_sha256_hex(array_buffer) {
+    var hash_buffer = await crypto.subtle.digest("SHA-256", array_buffer);
+    var hash_array = Array.prototype.slice.call(new Uint8Array(hash_buffer));
+
+    var hash_hex = hash_array.map(function(byte_value) {
+        return byte_value.toString(16).padStart(2, "0");
+    }).join("");
+
+    return hash_hex;
+}
+
+function password_to_seed(password) {
+    var seed = 0;
+    var i;
+
+    for (i = 0; i < password.length; i++) {
+        seed = (seed + (password.charCodeAt(i) * (i + 1))) >>> 0;
+        seed = ((seed << 5) - seed + password.charCodeAt(i)) >>> 0;
+    }
+
+    if (seed == 0) {
+        seed = 1;
+    }
+
+    return seed;
+}
+
+function next_random_number(state_object) {
+    state_object.seed = (state_object.seed * 1664525 + 1013904223) >>> 0;
+    return state_object.seed;
+}
+
+function create_bit_permutation(password, loop_number) {
+    var seed = password_to_seed(password);
+    seed = (seed + (loop_number * 2654435761)) >>> 0;
+
+    var state_object = { seed: seed };
+    var permutation = [];
+    var i;
+    var j;
+    var temp;
+
+    for (i = 0; i < 16; i++) {
+        permutation.push(i);
+    }
+
+    for (i = 15; i > 0; i--) {
+        j = next_random_number(state_object) % (i + 1);
+
+        temp = permutation[i];
+        permutation[i] = permutation[j];
+        permutation[j] = temp;
+    }
+
+    return permutation;
+}
+
+function bytes_to_16_bits(byte_one, byte_two) {
+    var combined_value = (byte_one << 8) | byte_two;
+    return combined_value.toString(2).padStart(16, "0");
+}
+
+function bits_to_two_bytes(bits) {
+    var combined_value = parseInt(bits, 2);
+    return [
+        (combined_value >> 8) & 255,
+        combined_value & 255
+    ];
+}
+
+function encrypt_16_bits(bits, permutation) {
+    var output_bits = [];
+    var i;
+
+    for (i = 0; i < 16; i++) {
+        output_bits[i] = bits[permutation[i]];
+    }
+
+    return output_bits.join("");
+}
+
+function decrypt_16_bits(bits, permutation) {
+    var output_bits = [];
+    var i;
+
+    for (i = 0; i < 16; i++) {
+        output_bits[permutation[i]] = bits[i];
+    }
+
+    return output_bits.join("");
+}
+
+async function process_or_deprocess_file(mode) {
+    var file_input;
+    var password_input;
+    var loops_input;
+    var filename_input;
+    var log_id;
+    var progress_id;
+
+    if (mode == "process") {
+        file_input = document.getElementById("process_file");
+        password_input = document.getElementById("process_password");
+        loops_input = document.getElementById("process_loops");
+        filename_input = document.getElementById("process_filename");
+        log_id = "process_log";
+        progress_id = "process_progress";
+    } else {
+        file_input = document.getElementById("deprocess_file");
+        password_input = document.getElementById("deprocess_password");
+        loops_input = document.getElementById("deprocess_loops");
+        filename_input = document.getElementById("deprocess_filename");
+        log_id = "deprocess_log";
+        progress_id = "deprocess_progress";
+    }
+
+    reset_log(log_id, "Starting...");
+    set_progress(progress_id, 0);
+
+    if (file_input.files.length == 0) {
+        log_message(log_id, "Error: No file selected.");
+        return;
+    }
+
+    var file = file_input.files[0];
+    var password = password_input.value;
+    var loops = parseInt(loops_input.value, 10);
+
+    if (password.length == 0) {
+        log_message(log_id, "Error: Password is required.");
+        return;
+    }
+
+    if (isNaN(loops) || loops < 1) {
+        log_message(log_id, "Error: Loops must be 1 or higher.");
+        return;
+    }
+
+    var array_buffer = await file.arrayBuffer();
+    var input_checksum = await get_sha256_hex(array_buffer);
+    var input_bytes = new Uint8Array(array_buffer);
+    var output_bytes = new Uint8Array(input_bytes.length);
+
+    log_message(log_id, "Input file: " + file.name);
+    log_message(log_id, "Input size: " + input_bytes.length + " bytes");
+    log_message(log_id, "Starting SHA-256: " + input_checksum);
+
+    var block_count = Math.floor(input_bytes.length / 2);
+    var has_odd_final_byte = input_bytes.length % 2 == 1;
+    var block_index;
+    var loop_index;
+    var bits;
+    var bytes;
+    var permutation;
+    var percent;
+
+    log_message(log_id, "2-byte blocks to handle: " + block_count);
+
+    if (has_odd_final_byte == true) {
+        log_message(log_id, "Odd final byte detected. Final byte will be copied without processing.");
+    }
+
+    for (block_index = 0; block_index < block_count; block_index++) {
+        bits = bytes_to_16_bits(input_bytes[block_index * 2], input_bytes[(block_index * 2) + 1]);
+
+        if (mode == "process") {
+            for (loop_index = 1; loop_index <= loops; loop_index++) {
+                permutation = create_bit_permutation(password, loop_index);
+                bits = encrypt_16_bits(bits, permutation);
+            }
+        } else {
+            for (loop_index = loops; loop_index >= 1; loop_index--) {
+                permutation = create_bit_permutation(password, loop_index);
+                bits = decrypt_16_bits(bits, permutation);
+            }
+        }
+
+        bytes = bits_to_two_bytes(bits);
+
+        output_bytes[block_index * 2] = bytes[0];
+        output_bytes[(block_index * 2) + 1] = bytes[1];
+
+        if (block_index % 1000 == 0 || block_index == block_count - 1) {
+            percent = 0;
+
+            if (block_count > 0) {
+                percent = Math.round(((block_index + 1) / block_count) * 100);
+            }
+
+            set_progress(progress_id, percent);
+            log_message(log_id, "Progress: " + (block_index + 1) + " / " + block_count + " blocks");
+            await new Promise(function(resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+    }
+
+    if (has_odd_final_byte == true) {
+        output_bytes[input_bytes.length - 1] = input_bytes[input_bytes.length - 1];
+    }
+
+    var output_checksum = await get_sha256_hex(output_bytes.buffer);
+
+    var default_filename;
+
+    if (mode == "process") {
+        default_filename = file.name + " (Processed)(Loops " + loops + ")(Password " + password + ").bin";
+    } else {
+        default_filename = file.name + " (Deprocessed)(Loops " + loops + ")(Password " + password + ").bin";
+    }
+
+    var download_filename = filename_input.value.trim();
+
+    if (download_filename.length == 0) {
+        download_filename = default_filename;
+    }
+
+    log_message(log_id, "Output SHA-256: " + output_checksum);
+    log_message(log_id, "Download filename: " + download_filename);
+
+    offer_download(output_bytes, download_filename);
+
+    set_progress(progress_id, 100);
+    log_message(log_id, "Done.");
+}
+
+function offer_download(byte_array, filename) {
+    var blob = new Blob([byte_array], { type: "application/octet-stream" });
+    var url = URL.createObjectURL(blob);
+
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.textContent = "Download " + filename;
+    link.style.display = "block";
+    link.style.marginTop = "12px";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    setTimeout(function() {
+        URL.revokeObjectURL(url);
+    }, 60000);
+}
+
+function process_file_action() {
+    process_or_deprocess_file("process");
+}
+
+function deprocess_file_action() {
+    process_or_deprocess_file("deprocess");
+}
+</script>
+
+</body>
+</html>

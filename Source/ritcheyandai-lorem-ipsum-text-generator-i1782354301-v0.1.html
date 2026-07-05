@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Lorem Ipsum Text Generator</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #1e1e1e;
+    color: #f0f0f0;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 6px;
+}
+
+input {
+    width: 100%;
+    max-width: 300px;
+    padding: 10px;
+    font-size: 16px;
+    background: #2b2b2b;
+    color: #ffffff;
+    border: 1px solid #555;
+    border-radius: 6px;
+}
+
+button {
+    margin-top: 20px;
+    margin-right: 10px;
+    padding: 10px 16px;
+    font-size: 16px;
+    background: #3a7afe;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #255fd0;
+}
+
+#output {
+    margin-top: 25px;
+    padding: 20px;
+    background: #2b2b2b;
+    border: 1px solid #555;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.error {
+    color: #ff7777;
+    margin-top: 15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ritchey&AI Lorem Ipsum Text Generator</h1>
+
+    <label for="paragraphRange">Paragraph range</label>
+    <input id="paragraphRange" type="text" value="1-6" placeholder="Example: 1-6">
+
+    <label for="sentenceRange">Sentences per paragraph range</label>
+    <input id="sentenceRange" type="text" value="3-9" placeholder="Example: 3-9">
+
+    <br>
+
+    <button onclick="generateLorem()">Generate</button>
+    <button onclick="copyOutput()">Copy to Clipboard</button>
+
+    <div id="message"></div>
+    <div id="output"></div>
+</div>
+
+<script>
+var loremSentences = [
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    "Praesent vitae augue at justo gravida placerat.",
+    "Integer luctus magna non felis tincidunt, sed facilisis neque dapibus.",
+    "Donec euismod nisi ut lectus tincidunt, in dignissim massa blandit.",
+    "Suspendisse potenti.",
+    "Curabitur sed sapien a erat tincidunt consequat.",
+    "Vivamus accumsan tortor nec justo fermentum, non luctus risus sagittis.",
+    "Aliquam erat volutpat.",
+    "Morbi consequat ligula at arcu dignissim, vel pulvinar justo cursus.",
+    "Sed sit amet magna nec erat commodo volutpat.",
+    "Aenean facilisis lorem vitae justo tincidunt, vitae cursus mi vulputate.",
+    "Nullam euismod sem ac odio porttitor, at laoreet erat gravida.",
+    "Fusce tincidunt mauris sed velit hendrerit, nec posuere justo porta.",
+    "Phasellus euismod est sed risus volutpat, vitae tincidunt lectus viverra.",
+    "Etiam sit amet massa in justo varius posuere."
+];
+
+function parseRange(value) {
+    var parts = value.split("-");
+
+    if (parts.length !== 2) {
+        return false;
+    }
+
+    var min = parseInt(parts[0].trim(), 10);
+    var max = parseInt(parts[1].trim(), 10);
+
+    if (isNaN(min) == true || isNaN(max) == true) {
+        return false;
+    }
+
+    if (min < 1 || max < 1 || min > max) {
+        return false;
+    }
+
+    return {
+        min: min,
+        max: max
+    };
+}
+
+function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateLorem() {
+    var message = document.getElementById("message");
+    var output = document.getElementById("output");
+
+    message.innerHTML = "";
+    message.className = "";
+    output.innerText = "";
+
+    var paragraphRange = parseRange(document.getElementById("paragraphRange").value);
+    var sentenceRange = parseRange(document.getElementById("sentenceRange").value);
+
+    if (paragraphRange === false) {
+        message.innerHTML = "Please enter a valid paragraph range, such as 1-6.";
+        message.className = "error";
+        return;
+    }
+
+    if (sentenceRange === false) {
+        message.innerHTML = "Please enter a valid sentence range, such as 3-9.";
+        message.className = "error";
+        return;
+    }
+
+    var paragraphCount = randomInt(paragraphRange.min, paragraphRange.max);
+    var finalText = "";
+
+    for (var p = 0; p < paragraphCount; p++) {
+        var sentenceCount = randomInt(sentenceRange.min, sentenceRange.max);
+        var paragraphText = "";
+
+        for (var s = 0; s < sentenceCount; s++) {
+            var sentenceIndex = randomInt(0, loremSentences.length - 1);
+            paragraphText += loremSentences[sentenceIndex] + " ";
+        }
+
+        finalText += paragraphText.trim();
+
+        if (p < paragraphCount - 1) {
+            finalText += "\n\n";
+        }
+    }
+
+    output.innerText = finalText;
+}
+
+function copyOutput() {
+    var outputText = document.getElementById("output").innerText;
+    var message = document.getElementById("message");
+
+    if (outputText.trim() === "") {
+        message.innerHTML = "There is no text to copy yet.";
+        message.className = "error";
+        return;
+    }
+
+    navigator.clipboard.writeText(outputText).then(function() {
+        message.innerHTML = "Copied to clipboard.";
+        message.className = "";
+    }).catch(function() {
+        message.innerHTML = "Copy failed. Please select the text manually.";
+        message.className = "error";
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Associated Statements Table HTML Template i1781992635 v0.2</title>
+
+<style>
+:root {
+	--background_colour: #222222;
+	--text_colour: #eeeeee;
+	--panel_colour: #000000;
+	--border_colour: #555555;
+	--link_colour: #9ecbff;
+	--styled_button_background_colour: #353535;
+	--styled_button_text_colour: #EEEEEE;
+}
+
+body.light_mode {
+	--background_colour: #f7f3ea;
+	--text_colour: #111111;
+	--panel_colour: #ffffff;
+	--border_colour: #999999;
+	--link_colour: #0645ad;
+	--styled_button_background_colour: #dfdcd5;
+	--styled_button_text_colour: #111111;
+}
+
+body {
+	margin: 0;
+	font-family: Georgia, "Times New Roman", serif;
+	background: var(--background_colour);
+	color: var(--text_colour);
+}
+
+a {
+	color: var(--link_colour);
+	text-decoration: none;
+}
+
+.header_section,
+.content_section,
+.footer_section {
+	min-width: 100%;
+	max-width: 100%;
+}
+
+.header_section_meta,
+.content_section_meta,
+.footer_section_meta {
+	display: none;
+}
+
+.header_section_content,
+.content_section_content,
+.footer_section_content {
+	max-width: 90%;
+	min-width: 90%;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+#footer_section_1 {
+	margin-top: 25px;
+}
+
+.element_holder {
+	padding: 5px;
+}
+
+#element_holder_1 {
+	text-align: center;
+	margin: 15px;
+}
+.theme_button {
+	text-align: center;
+	display: inline-block;
+	font-size: 36px;
+	background: var(--panel_colour);
+	color: var(--text_colour);
+	border: 1px solid var(--border_colour);
+	border-radius: 50%;
+	width: 64px;
+	height: 64px;
+	cursor: pointer;
+}
+
+.statement_viewport {
+	overflow: hidden;
+	width: 100%;
+}
+
+.statement_track {
+	display: flex;
+	transition: transform 0.35s ease;
+}
+
+.statement_item {
+	min-width: 100%;
+	font-size: 1.4rem;
+	text-align: center;
+	box-sizing: border-box;
+	padding: 20px;
+}
+
+.statement_controls {
+	display: flex;
+	justify-content: center;
+	gap: 15px;
+	margin-top: 15px;
+}
+
+.statement_controls button {
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 1rem;
+	padding: 8px 16px;
+	cursor: pointer;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	border: 1px solid var(--border_colour);
+	padding: 12px;
+	vertical-align: top;
+}
+
+th {
+	background: rgba(128, 128, 128, 0.2);
+}
+
+
+.styled_button {
+    background-color: var(--styled_button_background_colour);
+    color: var(--styled_button_text_colour);
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bolder;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.styled_button:hover {
+    background-color: var(--styled_button_background_colour);
+}
+
+.styled_button:active {
+    background-color: var(--styled_button_background_colour);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header_section" id="header_section_1">
+	<div class="header_section_meta">
+		<!-- Not in use -->
+	</div>
+	<div class="header_section_content" id="header_section_1_content">
+		<div class="element_holder" id="element_holder_1">
+			<button class="theme_button" id="theme_button" type="button" title="Toggle day/night mode">☀️</button>
+		</div>
+	</div>
+</div>
+
+<div class="content_section" id="content_section_1">
+	<div class="content_section_meta">
+		<!-- Not in use -->
+	</div>
+
+	<div class="content_section_content" id="content_section_1_content">
+		<div class="element_holder" id="element_holder_2">
+			<div class="statement_viewport">
+				<div class="statement_track" id="statement_track">
+					<div class="statement_item" data-statement="statement_1">
+						This is the first statement.
+					</div>
+
+					<div class="statement_item" data-statement="statement_2">
+						This is the second statement.
+					</div>
+
+					<div class="statement_item" data-statement="statement_3">
+						This is the third statement.
+					</div>
+				</div>
+			</div>
+
+			<div class="statement_controls">
+				<button type="button" class='styled_button' id="previous_statement_button"><</button>
+				<button type="button" class='styled_button' id="next_statement_button">></button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="content_section" id="content_section_2">
+	<div class="content_section_meta">
+		<!-- Not in use -->
+	</div>
+
+	<div class="content_section_content" id="content_section_2_content">
+		<div class="element_holder" id="element_holder_3">
+			<table>
+				<thead>
+					<tr>
+						<th>Information</th>
+						<th>Source</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<tr class="statement_1">
+						<td>Lorem ipsum dolor sit amet. Integer vitae justo nec neque luctus porta.</td>
+						<td>Example.com, <a href="https://example.com">https://example.com</a></td>
+					</tr>
+
+					<tr class="statement_1 statement_2">
+						<td>Praesent commodo cursus magna. Sed posuere consectetur est at lobortis.</td>
+						<td>Example.com, <a href="https://example.com">https://example.com</a></td>
+					</tr>
+
+					<tr class="statement_2">
+						<td>Donec ullamcorper nulla non metus auctor fringilla. Nulla vitae elit libero.</td>
+						<td>Example.com, <a href="https://example.com">https://example.com</a></td>
+					</tr>
+
+					<tr class="statement_3">
+						<td>Aenean lacinia bibendum nulla sed consectetur. Cras mattis consectetur purus.</td>
+						<td>Example.com, <a href="https://example.com">https://example.com</a></td>
+					</tr>
+
+					<tr class="statement_2 statement_3">
+						<td>Morbi leo risus, porta ac consectetur ac, vestibulum at eros.</td>
+						<td>Example.com, <a href="https://example.com">https://example.com</a></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<div class="footer_section" id="footer_section_1">
+	<div class="footer_section_meta">
+		<!-- Not in use -->
+	</div>
+	<div class="footer_section_content" id="footer_section_1_content">
+		<div class="element_holder" id="element_holder_4">
+			<p id='copyright'><a href="https://laws-lois.justice.gc.ca/eng/acts/C-42/Index.html">Copyright &copy;</a> Owner, and others; <a href="https://en.wikipedia.org/wiki/All_rights_reserved">all rights reserved</a>, except where explicitly stated.</p>
+		</div>
+	</div>
+</div>
+
+<script>
+var statements = document.querySelectorAll(".statement_item");
+var statement_track = document.getElementById("statement_track");
+var previous_statement_button = document.getElementById("previous_statement_button");
+var next_statement_button = document.getElementById("next_statement_button");
+var theme_button = document.getElementById("theme_button");
+
+var current_statement_index = 0;
+
+function get_statement_index_by_name(statement_name) {
+	var i;
+
+	for (i = 0; i < statements.length; i++) {
+		if (statements[i].getAttribute("data-statement") == statement_name) {
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+function update_table_rows(statement_name) {
+	var rows = document.querySelectorAll("tbody tr");
+	var i;
+
+	for (i = 0; i < rows.length; i++) {
+		if (rows[i].classList.contains(statement_name) == true) {
+			rows[i].style.display = "";
+		} else {
+			rows[i].style.display = "none";
+		}
+	}
+}
+
+function update_url(statement_name) {
+	var url = new URL(window.location.href);
+
+	url.searchParams.set("statement", statement_name);
+
+	window.history.pushState({}, "", url.toString());
+}
+
+function show_statement(statement_index, update_history) {
+	var statement_name;
+
+	if (statement_index < 0) {
+		statement_index = statements.length - 1;
+	}
+
+	if (statement_index >= statements.length) {
+		statement_index = 0;
+	}
+
+	current_statement_index = statement_index;
+	statement_name = statements[current_statement_index].getAttribute("data-statement");
+
+	statement_track.style.transform = "translateX(-" + (current_statement_index * 100) + "%)";
+
+	update_table_rows(statement_name);
+
+	if (update_history == true) {
+		update_url(statement_name);
+	}
+}
+
+function load_starting_statement() {
+	var url = new URL(window.location.href);
+	var statement_name = url.searchParams.get("statement");
+	var statement_index;
+	var random_index;
+	var random_statement_name;
+
+	if (statement_name === null) {
+		random_index = Math.floor(Math.random() * statements.length);
+		random_statement_name = statements[random_index].getAttribute("data-statement");
+
+		url.searchParams.set("statement", random_statement_name);
+		window.location.replace(url.toString());
+		return;
+	}
+
+	statement_index = get_statement_index_by_name(statement_name);
+
+	if (statement_index == -1) {
+		statement_index = 0;
+		update_url(statements[0].getAttribute("data-statement"));
+	}
+
+	show_statement(statement_index, false);
+}
+
+previous_statement_button.addEventListener("click", function() {
+	show_statement(current_statement_index - 1, true);
+});
+
+next_statement_button.addEventListener("click", function() {
+	show_statement(current_statement_index + 1, true);
+});
+
+theme_button.addEventListener("click", function() {
+	if (document.body.classList.contains("light_mode") == true) {
+		document.body.classList.remove("light_mode");
+		theme_button.textContent = "☀️";
+	} else {
+		document.body.classList.add("light_mode");
+		theme_button.textContent = "🌙";
+	}
+});
+
+window.addEventListener("popstate", function() {
+	load_starting_statement();
+});
+
+load_starting_statement();
+</script>
+
+</body>
+</html>

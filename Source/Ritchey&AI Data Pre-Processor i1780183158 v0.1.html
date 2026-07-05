@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Data Pre-Processor i1780183158 v0.1</title>
+<style>
+	body {
+		font-family: Arial, sans-serif;
+		background: #111;
+		color: #eee;
+		padding: 24px;
+	}
+	.container {
+		max-width: 760px;
+		margin: auto;
+	}
+	input, button, select {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 8px;
+		margin: 6px 0 14px 0;
+	}
+	button {
+		cursor: pointer;
+		font-weight: bold;
+	}
+	.status, .downloads {
+		margin-top: 18px;
+		white-space: pre-wrap;
+	}
+	a {
+		color: #9ad;
+		display: block;
+		margin-top: 8px;
+	}
+</style>
+</head>
+<body>
+
+<div class="container">
+	<h1>Ritchey&AI Data Pre-Processor i1780183158 v0.1</h1>
+
+	<label>Mode</label>
+	<select id="mode_input" onchange="fun_1780183158_update_mode_display_i1_v1()">
+		<option value="encode">Encode</option>
+		<option value="decode">Decode</option>
+	</select>
+
+	<label>File</label>
+	<input type="file" id="file_input">
+
+	<div id="encode_options">
+		<label>Required zero-segment length</label>
+		<input type="number" id="zero_segment_length_input" min="1" value="32">
+
+		<label>Maximum attempts, blank means unlimited</label>
+		<input type="number" id="max_attempts_input" min="1" placeholder="Unlimited">
+
+		<label>Minimum random key digit length</label>
+		<input type="number" id="min_key_length_input" min="1" value="8">
+
+		<label>Maximum random key digit length</label>
+		<input type="number" id="max_key_length_input" min="1" value="64">
+	</div>
+
+	<div id="decode_options" style="display:none;">
+		<label>Key</label>
+		<input type="text" id="decode_key_input" placeholder="Paste key here">
+	</div>
+
+	<button onclick="fun_1780183158_start_processing_i1_v1()">Start</button>
+	<button onclick="fun_1780183158_stop_processing_i1_v1()">Stop</button>
+
+	<div class="status" id="status_output"></div>
+	<div class="downloads" id="downloads_output"></div>
+</div>
+
+<script>
+let var_1780183158_stop_requested_bool = false;
+
+function fun_1780183158_update_mode_display_i1_v1() {
+	let var_1780183158_mode_str = document.getElementById("mode_input").value;
+
+	if (var_1780183158_mode_str === "encode") {
+		document.getElementById("encode_options").style.display = "block";
+		document.getElementById("decode_options").style.display = "none";
+	} else {
+		document.getElementById("encode_options").style.display = "none";
+		document.getElementById("decode_options").style.display = "block";
+	}
+}
+
+function fun_1780183158_set_status_i1_v1(var_1780183158_message_str) {
+	document.getElementById("status_output").textContent = var_1780183158_message_str;
+}
+
+function fun_1780183158_clear_downloads_i1_v1() {
+	document.getElementById("downloads_output").innerHTML = "";
+}
+
+function fun_1780183158_positive_mod_i1_v1(var_1780183158_value_num, var_1780183158_length_num) {
+	return ((var_1780183158_value_num % var_1780183158_length_num) + var_1780183158_length_num) % var_1780183158_length_num;
+}
+
+function fun_1780183158_decimal_string_modulo_i1_v1(var_1780183158_decimal_str, var_1780183158_divisor_num) {
+	let var_1780183158_result_num = 0;
+
+	for (let var_1780183158_index_num = 0; var_1780183158_index_num < var_1780183158_decimal_str.length; var_1780183158_index_num++) {
+		let var_1780183158_digit_num = var_1780183158_decimal_str.charCodeAt(var_1780183158_index_num) - 48;
+
+		if (var_1780183158_digit_num >= 0 && var_1780183158_digit_num <= 9) {
+			var_1780183158_result_num =
+				((var_1780183158_result_num * 10) + var_1780183158_digit_num) % var_1780183158_divisor_num;
+		}
+	}
+
+	return var_1780183158_result_num;
+}
+
+function fun_1780183158_bytes_to_bits_i1_v1(var_1780183158_bytes_obj) {
+	let var_1780183158_bits_arr = [];
+
+	for (let var_1780183158_index_num = 0; var_1780183158_index_num < var_1780183158_bytes_obj.length; var_1780183158_index_num++) {
+		for (let var_1780183158_bit_num = 7; var_1780183158_bit_num >= 0; var_1780183158_bit_num--) {
+			if (((var_1780183158_bytes_obj[var_1780183158_index_num] >> var_1780183158_bit_num) & 1) === 1) {
+				var_1780183158_bits_arr.push("1");
+			} else {
+				var_1780183158_bits_arr.push("0");
+			}
+		}
+	}
+
+	return var_1780183158_bits_arr;
+}
+
+function fun_1780183158_bits_to_bytes_i1_v1(var_1780183158_bits_arr) {
+	let var_1780183158_byte_length_num = Math.floor(var_1780183158_bits_arr.length / 8);
+	let var_1780183158_bytes_obj = new Uint8Array(var_1780183158_byte_length_num);
+
+	for (let var_1780183158_index_num = 0; var_1780183158_index_num < var_1780183158_byte_length_num; var_1780183158_index_num++) {
+		let var_1780183158_value_num = 0;
+
+		for (let var_1780183158_bit_num = 0; var_1780183158_bit_num < 8; var_1780183158_bit_num++) {
+			var_1780183158_value_num = var_1780183158_value_num << 1;
+
+			if (var_1780183158_bits_arr[(var_1780183158_index_num * 8) + var_1780183158_bit_num] === "1") {
+				var_1780183158_value_num = var_1780183158_value_num | 1;
+			}
+		}
+
+		var_1780183158_bytes_obj[var_1780183158_index_num] = var_1780183158_value_num;
+	}
+
+	return var_1780183158_bytes_obj;
+}
+
+function fun_1780183158_move_character_left_i1_v1(var_1780183158_bits_arr, var_1780183158_index_num, var_1780183158_key_str) {
+	let var_1780183158_length_num = var_1780183158_bits_arr.length;
+	let var_1780183158_shift_num = fun_1780183158_decimal_string_modulo_i1_v1(var_1780183158_key_str, var_1780183158_length_num);
+
+	let var_1780183158_target_index_num =
+		fun_1780183158_positive_mod_i1_v1(var_1780183158_index_num - var_1780183158_shift_num, var_1780183158_length_num);
+
+	let var_1780183158_character_str = var_1780183158_bits_arr.splice(var_1780183158_index_num, 1)[0];
+
+	var_1780183158_bits_arr.splice(var_1780183158_target_index_num, 0, var_1780183158_character_str);
+
+	return var_1780183158_bits_arr;
+}
+
+function fun_1780183158_move_character_right_i1_v1(var_1780183158_bits_arr, var_1780183158_original_index_num, var_1780183158_key_str) {
+	let var_1780183158_length_num = var_1780183158_bits_arr.length;
+	let var_1780183158_shift_num = fun_1780183158_decimal_string_modulo_i1_v1(var_1780183158_key_str, var_1780183158_length_num);
+
+	let var_1780183158_encoded_index_num =
+		fun_1780183158_positive_mod_i1_v1(var_1780183158_original_index_num - var_1780183158_shift_num, var_1780183158_length_num);
+
+	let var_1780183158_character_str = var_1780183158_bits_arr.splice(var_1780183158_encoded_index_num, 1)[0];
+
+	var_1780183158_bits_arr.splice(var_1780183158_original_index_num, 0, var_1780183158_character_str);
+
+	return var_1780183158_bits_arr;
+}
+
+function fun_1780183158_encode_bits_i1_v1(var_1780183158_bits_arr, var_1780183158_key_str) {
+	let var_1780183158_current_bits_arr = var_1780183158_bits_arr.slice();
+
+	for (let var_1780183158_index_num = 0; var_1780183158_index_num < var_1780183158_current_bits_arr.length; var_1780183158_index_num++) {
+		var_1780183158_current_bits_arr = fun_1780183158_move_character_left_i1_v1(
+			var_1780183158_current_bits_arr,
+			var_1780183158_index_num,
+			var_1780183158_key_str
+		);
+	}
+
+	return var_1780183158_current_bits_arr;
+}
+
+function fun_1780183158_decode_bits_i1_v1(var_1780183158_bits_arr, var_1780183158_key_str) {
+	let var_1780183158_current_bits_arr = var_1780183158_bits_arr.slice();
+
+	for (let var_1780183158_index_num = var_1780183158_current_bits_arr.length - 1; var_1780183158_index_num >= 0; var_1780183158_index_num--) {
+		var_1780183158_current_bits_arr = fun_1780183158_move_character_right_i1_v1(
+			var_1780183158_current_bits_arr,
+			var_1780183158_index_num,
+			var_1780183158_key_str
+		);
+	}
+
+	return var_1780183158_current_bits_arr;
+}
+
+function fun_1780183158_has_zero_segment_i1_v1(var_1780183158_bits_arr, var_1780183158_required_length_num) {
+	let var_1780183158_count_num = 0;
+
+	for (let var_1780183158_index_num = 0; var_1780183158_index_num < var_1780183158_bits_arr.length; var_1780183158_index_num++) {
+		if (var_1780183158_bits_arr[var_1780183158_index_num] === "0") {
+			var_1780183158_count_num++;
+
+			if (var_1780183158_count_num >= var_1780183158_required_length_num) {
+				return true;
+			}
+		} else {
+			var_1780183158_count_num = 0;
+		}
+	}
+
+	return false;
+}
+
+function fun_1780183158_get_random_number_inclusive_i1_v1(var_1780183158_min_num, var_1780183158_max_num) {
+	let var_1780183158_range_num = var_1780183158_max_num - var_1780183158_min_num + 1;
+	let var_1780183158_random_values_obj = new Uint32Array(1);
+
+	crypto.getRandomValues(var_1780183158_random_values_obj);
+
+	return var_1780183158_min_num + (var_1780183158_random_values_obj[0] % var_1780183158_range_num);
+}
+
+function fun_1780183158_generate_random_decimal_key_i1_v1(var_1780183158_min_length_num, var_1780183158_max_length_num) {
+	let var_1780183158_length_num = fun_1780183158_get_random_number_inclusive_i1_v1(
+		var_1780183158_min_length_num,
+		var_1780183158_max_length_num
+	);
+
+	let var_1780183158_key_str = "";
+
+	for (let var_1780183158_index_num = 0; var_1780183158_index_num < var_1780183158_length_num; var_1780183158_index_num++) {
+		let var_1780183158_digit_num = fun_1780183158_get_random_number_inclusive_i1_v1(0, 9);
+
+		if (var_1780183158_index_num === 0 && var_1780183158_digit_num === 0) {
+			var_1780183158_digit_num = fun_1780183158_get_random_number_inclusive_i1_v1(1, 9);
+		}
+
+		var_1780183158_key_str += String(var_1780183158_digit_num);
+	}
+
+	return var_1780183158_key_str;
+}
+
+function fun_1780183158_create_download_link_i1_v1(var_1780183158_blob_obj, var_1780183158_filename_str, var_1780183158_label_str) {
+	let var_1780183158_link_obj = document.createElement("a");
+
+	var_1780183158_link_obj.href = URL.createObjectURL(var_1780183158_blob_obj);
+	var_1780183158_link_obj.download = var_1780183158_filename_str;
+	var_1780183158_link_obj.textContent = var_1780183158_label_str;
+
+	document.getElementById("downloads_output").appendChild(var_1780183158_link_obj);
+}
+
+function fun_1780183158_provide_downloads_i1_v1(
+	var_1780183158_file_name_str,
+	var_1780183158_output_bytes_obj,
+	var_1780183158_key_str,
+	var_1780183158_success_bool
+) {
+	let var_1780183158_file_blob_obj = new Blob([var_1780183158_output_bytes_obj], { type: "application/octet-stream" });
+	let var_1780183158_key_blob_obj = new Blob([var_1780183158_key_str], { type: "text/plain" });
+
+	if (var_1780183158_success_bool === true) {
+		fun_1780183158_create_download_link_i1_v1(
+			var_1780183158_file_blob_obj,
+			var_1780183158_file_name_str + ".processed",
+			"Download processed file"
+		);
+
+		fun_1780183158_create_download_link_i1_v1(
+			var_1780183158_key_blob_obj,
+			var_1780183158_file_name_str + ".key.txt",
+			"Download key"
+		);
+	} else {
+		fun_1780183158_create_download_link_i1_v1(
+			var_1780183158_file_blob_obj,
+			var_1780183158_file_name_str + ".latest-attempt",
+			"Download most recent attempted file"
+		);
+
+		fun_1780183158_create_download_link_i1_v1(
+			var_1780183158_key_blob_obj,
+			var_1780183158_file_name_str + ".latest-key.txt",
+			"Download most recent key"
+		);
+	}
+}
+
+function fun_1780183158_stop_processing_i1_v1() {
+	var_1780183158_stop_requested_bool = true;
+	fun_1780183158_set_status_i1_v1("Stop requested. The current batch will finish first.");
+}
+
+async function fun_1780183158_start_processing_i1_v1() {
+	var_1780183158_stop_requested_bool = false;
+
+	fun_1780183158_clear_downloads_i1_v1();
+
+	let var_1780183158_mode_str = document.getElementById("mode_input").value;
+	let var_1780183158_file_input_obj = document.getElementById("file_input");
+
+	if (var_1780183158_file_input_obj.files.length < 1) {
+		fun_1780183158_set_status_i1_v1("Please choose a file.");
+		return;
+	}
+
+	let var_1780183158_file_obj = var_1780183158_file_input_obj.files[0];
+	let var_1780183158_array_buffer_obj = await var_1780183158_file_obj.arrayBuffer();
+	let var_1780183158_bytes_obj = new Uint8Array(var_1780183158_array_buffer_obj);
+
+	if (var_1780183158_bytes_obj.length < 1) {
+		fun_1780183158_set_status_i1_v1("The file is empty.");
+		return;
+	}
+
+	let var_1780183158_bits_arr = fun_1780183158_bytes_to_bits_i1_v1(var_1780183158_bytes_obj);
+
+	if (var_1780183158_mode_str === "encode") {
+		await fun_1780183158_encode_file_i1_v1(var_1780183158_file_obj.name, var_1780183158_bits_arr);
+	} else {
+		fun_1780183158_decode_file_i1_v1(var_1780183158_file_obj.name, var_1780183158_bits_arr);
+	}
+}
+
+async function fun_1780183158_encode_file_i1_v1(var_1780183158_file_name_str, var_1780183158_bits_arr) {
+	let var_1780183158_required_zero_length_num = parseInt(document.getElementById("zero_segment_length_input").value, 10);
+	let var_1780183158_max_attempts_raw_str = document.getElementById("max_attempts_input").value.trim();
+	let var_1780183158_min_key_length_num = parseInt(document.getElementById("min_key_length_input").value, 10);
+	let var_1780183158_max_key_length_num = parseInt(document.getElementById("max_key_length_input").value, 10);
+
+	if (Number.isFinite(var_1780183158_required_zero_length_num) === false || var_1780183158_required_zero_length_num < 1) {
+		fun_1780183158_set_status_i1_v1("Please enter a valid zero-segment length.");
+		return;
+	}
+
+	if (var_1780183158_required_zero_length_num > var_1780183158_bits_arr.length) {
+		fun_1780183158_set_status_i1_v1("The zero-segment length cannot be longer than the binary representation.");
+		return;
+	}
+
+	if (Number.isFinite(var_1780183158_min_key_length_num) === false || var_1780183158_min_key_length_num < 1) {
+		fun_1780183158_set_status_i1_v1("Please enter a valid minimum key length.");
+		return;
+	}
+
+	if (Number.isFinite(var_1780183158_max_key_length_num) === false || var_1780183158_max_key_length_num < var_1780183158_min_key_length_num) {
+		fun_1780183158_set_status_i1_v1("Please enter a valid maximum key length.");
+		return;
+	}
+
+	let var_1780183158_max_attempts_num = null;
+
+	if (var_1780183158_max_attempts_raw_str !== "") {
+		var_1780183158_max_attempts_num = parseInt(var_1780183158_max_attempts_raw_str, 10);
+
+		if (Number.isFinite(var_1780183158_max_attempts_num) === false || var_1780183158_max_attempts_num < 1) {
+			fun_1780183158_set_status_i1_v1("Please enter a valid maximum attempt count, or leave it blank.");
+			return;
+		}
+	}
+
+	let var_1780183158_attempt_num = 0;
+	let var_1780183158_latest_key_str = "";
+	let var_1780183158_latest_bits_arr = var_1780183158_bits_arr.slice();
+	let var_1780183158_latest_bytes_obj = fun_1780183158_bits_to_bytes_i1_v1(var_1780183158_latest_bits_arr);
+
+	while (var_1780183158_stop_requested_bool === false) {
+		var_1780183158_attempt_num++;
+
+		var_1780183158_latest_key_str = fun_1780183158_generate_random_decimal_key_i1_v1(
+			var_1780183158_min_key_length_num,
+			var_1780183158_max_key_length_num
+		);
+
+		var_1780183158_latest_bits_arr = fun_1780183158_encode_bits_i1_v1(
+			var_1780183158_bits_arr,
+			var_1780183158_latest_key_str
+		);
+
+		if (fun_1780183158_has_zero_segment_i1_v1(var_1780183158_latest_bits_arr, var_1780183158_required_zero_length_num) === true) {
+			var_1780183158_latest_bytes_obj = fun_1780183158_bits_to_bytes_i1_v1(var_1780183158_latest_bits_arr);
+
+			fun_1780183158_set_status_i1_v1(
+				"Success.\n" +
+				"Attempts: " + var_1780183158_attempt_num + "\n" +
+				"Key: " + var_1780183158_latest_key_str
+			);
+
+			fun_1780183158_provide_downloads_i1_v1(
+				var_1780183158_file_name_str,
+				var_1780183158_latest_bytes_obj,
+				var_1780183158_latest_key_str,
+				true
+			);
+
+			return;
+		}
+
+		if (var_1780183158_attempt_num % 5 === 0) {
+			fun_1780183158_set_status_i1_v1(
+				"Searching...\n" +
+				"Attempts: " + var_1780183158_attempt_num + "\n" +
+				"Most recent key: " + var_1780183158_latest_key_str
+			);
+
+			await new Promise(function(resolve) {
+				setTimeout(resolve, 1);
+			});
+		}
+
+		if (var_1780183158_max_attempts_num !== null && var_1780183158_attempt_num >= var_1780183158_max_attempts_num) {
+			break;
+		}
+	}
+
+	var_1780183158_latest_bytes_obj = fun_1780183158_bits_to_bytes_i1_v1(var_1780183158_latest_bits_arr);
+
+	fun_1780183158_set_status_i1_v1(
+		"Failure.\n" +
+		"No matching representation was found.\n" +
+		"Attempts completed: " + var_1780183158_attempt_num + "\n" +
+		"Most recent key: " + var_1780183158_latest_key_str
+	);
+
+	fun_1780183158_provide_downloads_i1_v1(
+		var_1780183158_file_name_str,
+		var_1780183158_latest_bytes_obj,
+		var_1780183158_latest_key_str,
+		false
+	);
+}
+
+function fun_1780183158_decode_file_i1_v1(var_1780183158_file_name_str, var_1780183158_bits_arr) {
+	let var_1780183158_key_str = document.getElementById("decode_key_input").value.trim();
+
+	if (var_1780183158_key_str.length < 1) {
+		fun_1780183158_set_status_i1_v1("Please enter the key.");
+		return;
+	}
+
+	let var_1780183158_decoded_bits_arr = fun_1780183158_decode_bits_i1_v1(
+		var_1780183158_bits_arr,
+		var_1780183158_key_str
+	);
+
+	let var_1780183158_decoded_bytes_obj = fun_1780183158_bits_to_bytes_i1_v1(var_1780183158_decoded_bits_arr);
+
+	fun_1780183158_set_status_i1_v1("Decode complete.");
+
+	fun_1780183158_provide_downloads_i1_v1(
+		var_1780183158_file_name_str,
+		var_1780183158_decoded_bytes_obj,
+		var_1780183158_key_str,
+		true
+	);
+}
+
+fun_1780183158_update_mode_display_i1_v1();
+</script>
+
+</body>
+</html>

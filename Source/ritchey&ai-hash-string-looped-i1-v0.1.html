@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Looped String Hasher</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 24px;
+        background: #f4f4f4;
+        color: #222;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 24px;
+        border-radius: 10px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+        margin-top: 0;
+    }
+
+    .field {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+    }
+
+    textarea,
+    select,
+    input[type="number"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #bbb;
+        border-radius: 6px;
+    }
+
+    textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .button-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    button {
+        padding: 10px 16px;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #1f6feb;
+        color: white;
+    }
+
+    button:hover {
+        background: #1859bc;
+    }
+
+    button.secondary {
+        background: #666;
+    }
+
+    button.secondary:hover {
+        background: #4f4f4f;
+    }
+
+    .output-box {
+        background: #f9f9f9;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 12px;
+        min-height: 80px;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+
+    .status {
+        margin-top: 8px;
+        color: #444;
+    }
+
+    .note {
+        font-size: 14px;
+        color: #555;
+        margin-top: 8px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Looped String Hasher</h1>
+
+    <div class="field">
+        <label for="inputString">Input String</label>
+        <textarea id="inputString" placeholder="Enter text here"></textarea>
+    </div>
+
+    <div class="field">
+        <label for="algorithm">Hashing Algorithm</label>
+        <select id="algorithm">
+            <option value="SHA-1">SHA-1</option>
+            <option value="SHA-256" selected>SHA-256</option>
+            <option value="SHA-512">SHA-512</option>
+            <option value="MD5">MD5</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="loops">Loops</label>
+        <input id="loops" type="number" min="0" step="1" value="0">
+        <div class="note">
+            0 loops = hash the original input once and output that checksum.<br>
+            1 loop = hash the original input once, then hash the checksum once more.
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button id="hashButton" type="button">Generate Hash</button>
+        <button id="copyButton" type="button" class="secondary">Copy Output</button>
+    </div>
+
+    <div class="field" style="margin-top: 20px;">
+        <label for="outputHash">Output Hash</label>
+        <div id="outputHash" class="output-box"></div>
+        <div id="statusText" class="status"></div>
+    </div>
+</div>
+
+<script>
+function convert_array_buffer_to_hex_string_8f9a2d10(arrBuf_8f9a2d10) {
+    const byteArr_8f9a2d10 = new Uint8Array(arrBuf_8f9a2d10);
+    let hexStr_8f9a2d10 = "";
+
+    for (let i_8f9a2d10 = 0; i_8f9a2d10 < byteArr_8f9a2d10.length; i_8f9a2d10++) {
+        hexStr_8f9a2d10 += byteArr_8f9a2d10[i_8f9a2d10].toString(16).padStart(2, "0");
+    }
+
+    return hexStr_8f9a2d10;
+}
+
+async function hash_string_with_subtle_crypto_8f9a2d10(inputStr_8f9a2d10, algorithmStr_8f9a2d10) {
+    const encoderObj_8f9a2d10 = new TextEncoder();
+    const dataArr_8f9a2d10 = encoderObj_8f9a2d10.encode(inputStr_8f9a2d10);
+    const hashBuf_8f9a2d10 = await crypto.subtle.digest(algorithmStr_8f9a2d10, dataArr_8f9a2d10);
+    return convert_array_buffer_to_hex_string_8f9a2d10(hashBuf_8f9a2d10);
+}
+
+function md5_rotate_left_8f9a2d10(valueNum_8f9a2d10, shiftNum_8f9a2d10) {
+    return (valueNum_8f9a2d10 << shiftNum_8f9a2d10) | (valueNum_8f9a2d10 >>> (32 - shiftNum_8f9a2d10));
+}
+
+function md5_add_unsigned_8f9a2d10(xNum_8f9a2d10, yNum_8f9a2d10) {
+    return (xNum_8f9a2d10 + yNum_8f9a2d10) >>> 0;
+}
+
+function md5_f_8f9a2d10(xNum_8f9a2d10, yNum_8f9a2d10, zNum_8f9a2d10) {
+    return (xNum_8f9a2d10 & yNum_8f9a2d10) | ((~xNum_8f9a2d10) & zNum_8f9a2d10);
+}
+
+function md5_g_8f9a2d10(xNum_8f9a2d10, yNum_8f9a2d10, zNum_8f9a2d10) {
+    return (xNum_8f9a2d10 & zNum_8f9a2d10) | (yNum_8f9a2d10 & (~zNum_8f9a2d10));
+}
+
+function md5_h_8f9a2d10(xNum_8f9a2d10, yNum_8f9a2d10, zNum_8f9a2d10) {
+    return xNum_8f9a2d10 ^ yNum_8f9a2d10 ^ zNum_8f9a2d10;
+}
+
+function md5_i_8f9a2d10(xNum_8f9a2d10, yNum_8f9a2d10, zNum_8f9a2d10) {
+    return yNum_8f9a2d10 ^ (xNum_8f9a2d10 | (~zNum_8f9a2d10));
+}
+
+function md5_transform_step_8f9a2d10(funcFn_8f9a2d10, aNum_8f9a2d10, bNum_8f9a2d10, cNum_8f9a2d10, dNum_8f9a2d10, xNum_8f9a2d10, sNum_8f9a2d10, acNum_8f9a2d10) {
+    aNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(aNum_8f9a2d10, funcFn_8f9a2d10(bNum_8f9a2d10, cNum_8f9a2d10, dNum_8f9a2d10));
+    aNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(aNum_8f9a2d10, xNum_8f9a2d10);
+    aNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(aNum_8f9a2d10, acNum_8f9a2d10);
+    aNum_8f9a2d10 = md5_rotate_left_8f9a2d10(aNum_8f9a2d10, sNum_8f9a2d10);
+    aNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(aNum_8f9a2d10, bNum_8f9a2d10);
+    return aNum_8f9a2d10;
+}
+
+function convert_string_to_utf8_bytes_8f9a2d10(inputStr_8f9a2d10) {
+    return new TextEncoder().encode(inputStr_8f9a2d10);
+}
+
+function convert_bytes_to_md5_words_8f9a2d10(byteArr_8f9a2d10) {
+    const bitLenNum_8f9a2d10 = byteArr_8f9a2d10.length * 8;
+    const wordCountNum_8f9a2d10 = (((byteArr_8f9a2d10.length + 8) >> 6) + 1) * 16;
+    const wordArr_8f9a2d10 = new Array(wordCountNum_8f9a2d10).fill(0);
+
+    for (let i_8f9a2d10 = 0; i_8f9a2d10 < byteArr_8f9a2d10.length; i_8f9a2d10++) {
+        wordArr_8f9a2d10[i_8f9a2d10 >> 2] |= byteArr_8f9a2d10[i_8f9a2d10] << ((i_8f9a2d10 % 4) * 8);
+    }
+
+    wordArr_8f9a2d10[byteArr_8f9a2d10.length >> 2] |= 0x80 << ((byteArr_8f9a2d10.length % 4) * 8);
+    wordArr_8f9a2d10[wordCountNum_8f9a2d10 - 2] = bitLenNum_8f9a2d10 >>> 0;
+    wordArr_8f9a2d10[wordCountNum_8f9a2d10 - 1] = (bitLenNum_8f9a2d10 / 0x100000000) >>> 0;
+
+    return wordArr_8f9a2d10;
+}
+
+function convert_md5_word_to_hex_8f9a2d10(valueNum_8f9a2d10) {
+    let outStr_8f9a2d10 = "";
+
+    for (let i_8f9a2d10 = 0; i_8f9a2d10 < 4; i_8f9a2d10++) {
+        outStr_8f9a2d10 += ((valueNum_8f9a2d10 >>> (i_8f9a2d10 * 8)) & 255).toString(16).padStart(2, "0");
+    }
+
+    return outStr_8f9a2d10;
+}
+
+function hash_string_md5_8f9a2d10(inputStr_8f9a2d10) {
+    const byteArr_8f9a2d10 = convert_string_to_utf8_bytes_8f9a2d10(inputStr_8f9a2d10);
+    const xArr_8f9a2d10 = convert_bytes_to_md5_words_8f9a2d10(byteArr_8f9a2d10);
+
+    let aNum_8f9a2d10 = 0x67452301;
+    let bNum_8f9a2d10 = 0xEFCDAB89;
+    let cNum_8f9a2d10 = 0x98BADCFE;
+    let dNum_8f9a2d10 = 0x10325476;
+
+    const sArr_8f9a2d10 = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+    ];
+
+    const kArr_8f9a2d10 = [
+        0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
+        0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+        0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+        0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+        0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa,
+        0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+        0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed,
+        0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+        0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+        0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+        0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05,
+        0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+        0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039,
+        0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+        0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+        0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+    ];
+
+    for (let i_8f9a2d10 = 0; i_8f9a2d10 < xArr_8f9a2d10.length; i_8f9a2d10 += 16) {
+        const oldANum_8f9a2d10 = aNum_8f9a2d10;
+        const oldBNum_8f9a2d10 = bNum_8f9a2d10;
+        const oldCNum_8f9a2d10 = cNum_8f9a2d10;
+        const oldDNum_8f9a2d10 = dNum_8f9a2d10;
+
+        for (let j_8f9a2d10 = 0; j_8f9a2d10 < 64; j_8f9a2d10++) {
+            let funcFn_8f9a2d10;
+            let gNum_8f9a2d10;
+
+            if (j_8f9a2d10 < 16) {
+                funcFn_8f9a2d10 = md5_f_8f9a2d10;
+                gNum_8f9a2d10 = j_8f9a2d10;
+            } else if (j_8f9a2d10 < 32) {
+                funcFn_8f9a2d10 = md5_g_8f9a2d10;
+                gNum_8f9a2d10 = (5 * j_8f9a2d10 + 1) % 16;
+            } else if (j_8f9a2d10 < 48) {
+                funcFn_8f9a2d10 = md5_h_8f9a2d10;
+                gNum_8f9a2d10 = (3 * j_8f9a2d10 + 5) % 16;
+            } else {
+                funcFn_8f9a2d10 = md5_i_8f9a2d10;
+                gNum_8f9a2d10 = (7 * j_8f9a2d10) % 16;
+            }
+
+            const tempDNum_8f9a2d10 = dNum_8f9a2d10;
+            dNum_8f9a2d10 = cNum_8f9a2d10;
+            cNum_8f9a2d10 = bNum_8f9a2d10;
+
+            bNum_8f9a2d10 = md5_transform_step_8f9a2d10(
+                funcFn_8f9a2d10,
+                aNum_8f9a2d10,
+                bNum_8f9a2d10,
+                cNum_8f9a2d10,
+                dNum_8f9a2d10,
+                xArr_8f9a2d10[i_8f9a2d10 + gNum_8f9a2d10],
+                sArr_8f9a2d10[j_8f9a2d10],
+                kArr_8f9a2d10[j_8f9a2d10]
+            );
+
+            aNum_8f9a2d10 = tempDNum_8f9a2d10;
+        }
+
+        aNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(aNum_8f9a2d10, oldANum_8f9a2d10);
+        bNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(bNum_8f9a2d10, oldBNum_8f9a2d10);
+        cNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(cNum_8f9a2d10, oldCNum_8f9a2d10);
+        dNum_8f9a2d10 = md5_add_unsigned_8f9a2d10(dNum_8f9a2d10, oldDNum_8f9a2d10);
+    }
+
+    return (
+        convert_md5_word_to_hex_8f9a2d10(aNum_8f9a2d10) +
+        convert_md5_word_to_hex_8f9a2d10(bNum_8f9a2d10) +
+        convert_md5_word_to_hex_8f9a2d10(cNum_8f9a2d10) +
+        convert_md5_word_to_hex_8f9a2d10(dNum_8f9a2d10)
+    );
+}
+
+async function hash_string_once_8f9a2d10(inputStr_8f9a2d10, algorithmStr_8f9a2d10) {
+    if (algorithmStr_8f9a2d10 === "MD5") {
+        return hash_string_md5_8f9a2d10(inputStr_8f9a2d10);
+    }
+
+    return await hash_string_with_subtle_crypto_8f9a2d10(inputStr_8f9a2d10, algorithmStr_8f9a2d10);
+}
+
+async function generate_looped_hash_8f9a2d10() {
+    const inputStr_8f9a2d10 = document.getElementById("inputString").value;
+    const algorithmStr_8f9a2d10 = document.getElementById("algorithm").value;
+    const loopsInput_8f9a2d10 = document.getElementById("loops").value;
+    const outputElem_8f9a2d10 = document.getElementById("outputHash");
+    const statusElem_8f9a2d10 = document.getElementById("statusText");
+    const hashButtonElem_8f9a2d10 = document.getElementById("hashButton");
+
+    let loopsNum_8f9a2d10 = Number(loopsInput_8f9a2d10);
+
+    if (!Number.isInteger(loopsNum_8f9a2d10) || loopsNum_8f9a2d10 < 0) {
+        outputElem_8f9a2d10.textContent = "";
+        statusElem_8f9a2d10.textContent = "Please enter a whole number 0 or greater for loops.";
+        return;
+    }
+
+    hashButtonElem_8f9a2d10.disabled = true;
+    outputElem_8f9a2d10.textContent = "";
+    statusElem_8f9a2d10.textContent = "Processing...";
+
+    try {
+        let currentHashStr_8f9a2d10 = await hash_string_once_8f9a2d10(inputStr_8f9a2d10, algorithmStr_8f9a2d10);
+
+        for (let i_8f9a2d10 = 0; i_8f9a2d10 < loopsNum_8f9a2d10; i_8f9a2d10++) {
+            currentHashStr_8f9a2d10 = await hash_string_once_8f9a2d10(currentHashStr_8f9a2d10, algorithmStr_8f9a2d10);
+        }
+
+        outputElem_8f9a2d10.textContent = currentHashStr_8f9a2d10;
+        statusElem_8f9a2d10.textContent = "Done.";
+    } catch (errorObj_8f9a2d10) {
+        outputElem_8f9a2d10.textContent = "";
+        statusElem_8f9a2d10.textContent = "Error: " + errorObj_8f9a2d10.message;
+    }
+
+    hashButtonElem_8f9a2d10.disabled = false;
+}
+
+async function copy_output_hash_8f9a2d10() {
+    const outputTextStr_8f9a2d10 = document.getElementById("outputHash").textContent;
+    const statusElem_8f9a2d10 = document.getElementById("statusText");
+
+    if (!outputTextStr_8f9a2d10) {
+        statusElem_8f9a2d10.textContent = "Nothing to copy.";
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(outputTextStr_8f9a2d10);
+        statusElem_8f9a2d10.textContent = "Copied to clipboard.";
+    } catch (errorObj_8f9a2d10) {
+        statusElem_8f9a2d10.textContent = "Copy failed: " + errorObj_8f9a2d10.message;
+    }
+}
+
+document.getElementById("hashButton").addEventListener("click", generate_looped_hash_8f9a2d10);
+document.getElementById("copyButton").addEventListener("click", copy_output_hash_8f9a2d10);
+</script>
+</body>
+</html>

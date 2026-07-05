@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Month Calendar Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f4f4f4;
+      color: #222;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input {
+      font-size: 16px;
+      padding: 10px 12px;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      width: 140px;
+      box-sizing: border-box;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #2d6cdf;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1f57bb;
+    }
+
+    .calendar-title {
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .message {
+      margin-bottom: 16px;
+      color: #b00020;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: white;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      text-align: center;
+      padding: 14px 8px;
+      height: 52px;
+    }
+
+    th {
+      background: #e9eefc;
+      font-size: 15px;
+    }
+
+    td.empty {
+      background: #f8f8f8;
+    }
+
+    td.day {
+      font-size: 16px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        padding: 16px;
+      }
+
+      th,
+      td {
+        padding: 10px 4px;
+        height: 44px;
+        font-size: 14px;
+      }
+
+      input {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Month Calendar Generator</h1>
+
+    <div class="controls">
+      <div class="field">
+        <label for="yearInput">Year (XXXX)</label>
+        <input id="yearInput" type="number" min="1" step="1" placeholder="2026">
+      </div>
+
+      <div class="field">
+        <label for="monthInput">Month (1-12)</label>
+        <input id="monthInput" type="number" min="1" max="12" step="1" placeholder="4">
+      </div>
+
+      <button id="generateButton" type="button">Generate Calendar</button>
+    </div>
+
+    <div id="message" class="message"></div>
+    <div id="calendarTitle" class="calendar-title"></div>
+    <div id="calendarOutput"></div>
+  </div>
+
+  <script>
+    const m_yearInput = document.getElementById("yearInput");
+    const m_monthInput = document.getElementById("monthInput");
+    const m_generateButton = document.getElementById("generateButton");
+    const m_message = document.getElementById("message");
+    const m_calendarTitle = document.getElementById("calendarTitle");
+    const m_calendarOutput = document.getElementById("calendarOutput");
+
+    const m_monthNames_arr = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+
+    const m_dayNames_arr = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ];
+
+    function f_isValidYear(p_year_num) {
+      return Number.isInteger(p_year_num) && p_year_num >= 1;
+    }
+
+    function f_isValidMonth(p_month_num) {
+      return Number.isInteger(p_month_num) && p_month_num >= 1 && p_month_num <= 12;
+    }
+
+    function f_clearCalendar() {
+      m_calendarTitle.textContent = "";
+      m_calendarOutput.innerHTML = "";
+    }
+
+    function f_showMessage(p_message_str) {
+      m_message.textContent = p_message_str;
+    }
+
+    function f_getDaysInMonth(p_year_num, p_month_num) {
+      return new Date(p_year_num, p_month_num, 0).getDate();
+    }
+
+    function f_getFirstDayOfMonth(p_year_num, p_month_num) {
+      return new Date(p_year_num, p_month_num - 1, 1).getDay();
+    }
+
+    function f_buildCalendarTable(p_year_num, p_month_num) {
+      const m_daysInMonth_num = f_getDaysInMonth(p_year_num, p_month_num);
+      const m_firstDay_num = f_getFirstDayOfMonth(p_year_num, p_month_num);
+
+      const m_table_obj = document.createElement("table");
+      const m_thead_obj = document.createElement("thead");
+      const m_headerRow_obj = document.createElement("tr");
+      const m_tbody_obj = document.createElement("tbody");
+
+      for (let m_dayIndex_num = 0; m_dayIndex_num < m_dayNames_arr.length; m_dayIndex_num++) {
+        const m_th_obj = document.createElement("th");
+        m_th_obj.textContent = m_dayNames_arr[m_dayIndex_num];
+        m_headerRow_obj.appendChild(m_th_obj);
+      }
+
+      m_thead_obj.appendChild(m_headerRow_obj);
+      m_table_obj.appendChild(m_thead_obj);
+
+      let m_currentDay_num = 1;
+
+      for (let m_week_num = 0; m_week_num < 6; m_week_num++) {
+        const m_row_obj = document.createElement("tr");
+
+        for (let m_dayOfWeek_num = 0; m_dayOfWeek_num < 7; m_dayOfWeek_num++) {
+          const m_cell_obj = document.createElement("td");
+
+          if (m_week_num === 0 && m_dayOfWeek_num < m_firstDay_num) {
+            m_cell_obj.className = "empty";
+            m_cell_obj.textContent = "";
+          } else if (m_currentDay_num > m_daysInMonth_num) {
+            m_cell_obj.className = "empty";
+            m_cell_obj.textContent = "";
+          } else {
+            m_cell_obj.className = "day";
+            m_cell_obj.textContent = m_currentDay_num;
+            m_currentDay_num++;
+          }
+
+          m_row_obj.appendChild(m_cell_obj);
+        }
+
+        m_tbody_obj.appendChild(m_row_obj);
+
+        if (m_currentDay_num > m_daysInMonth_num) {
+          break;
+        }
+      }
+
+      m_table_obj.appendChild(m_tbody_obj);
+      return m_table_obj;
+    }
+
+    function f_generateCalendar() {
+      const m_year_num = Number(m_yearInput.value);
+      const m_month_num = Number(m_monthInput.value);
+
+      f_showMessage("");
+      f_clearCalendar();
+
+      if (!f_isValidYear(m_year_num)) {
+        f_showMessage("Please enter a valid year using 4 digits or more.");
+        return;
+      }
+
+      if (!f_isValidMonth(m_month_num)) {
+        f_showMessage("Please enter a valid month from 1 to 12.");
+        return;
+      }
+
+      const m_title_str = m_monthNames_arr[m_month_num - 1] + " " + m_year_num;
+      m_calendarTitle.textContent = m_title_str;
+
+      const m_calendarTable_obj = f_buildCalendarTable(m_year_num, m_month_num);
+      m_calendarOutput.appendChild(m_calendarTable_obj);
+    }
+
+    m_generateButton.addEventListener("click", f_generateCalendar);
+
+    m_yearInput.addEventListener("keydown", function(p_event_obj) {
+      if (p_event_obj.key === "Enter") {
+        f_generateCalendar();
+      }
+    });
+
+    m_monthInput.addEventListener("keydown", function(p_event_obj) {
+      if (p_event_obj.key === "Enter") {
+        f_generateCalendar();
+      }
+    });
+
+    (function f_loadCurrentMonth() {
+      const m_now_obj = new Date();
+      m_yearInput.value = m_now_obj.getFullYear();
+      m_monthInput.value = m_now_obj.getMonth() + 1;
+      f_generateCalendar();
+    })();
+  </script>
+</body>
+</html>

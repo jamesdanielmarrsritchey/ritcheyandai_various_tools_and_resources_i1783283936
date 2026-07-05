@@ -1,0 +1,303 @@
+## Ritchey Encoding Scheme v1
+
+Ritchey Encoding Scheme v1 is a reversible text encoding scheme for binary data. It is designed to produce strings that use lowercase letters, uppercase letters, numbers, and selected printable special characters. Its main 4-character blocks are structured so that each block starts with a lowercase letter and contains all four character categories.
+
+The scheme is intended to work with arbitrary binary input, including streamed input of unknown length.
+
+## Character sets
+
+Ritchey Encoding Scheme v1 uses these fixed character sets:
+
+```text
+Lowercase:
+abcdefghijklmnopqrstuvwxyz
+
+Uppercase:
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+
+Digits:
+0123456789
+
+Specials:
+!@#$%&?+
+```
+
+For short final blocks, the combined alphabet is:
+
+```text
+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&?+
+```
+
+This combined alphabet contains 70 characters.
+
+## Full 4-character blocks
+
+Each full block is 4 characters long.
+
+A full block must follow this structure:
+
+```text
+character 1: lowercase letter
+characters 2-4: one uppercase letter, one digit, and one special character
+```
+
+The order of characters 2-4 is part of the encoding.
+
+Each full block encodes 18 bits of data.
+
+There are:
+
+```text
+26 * 26 * 10 * 8 * 6 = 324,480
+```
+
+possible full blocks, but only the first:
+
+```text
+2^18 = 262,144
+```
+
+are used for normal data. The rest are reserved and should be rejected by strict decoders.
+
+## Order table for characters 2-4
+
+The uppercase letter, digit, and special character are arranged using this order table:
+
+```text
+0 = uppercase, digit, special
+1 = uppercase, special, digit
+2 = digit, uppercase, special
+3 = digit, special, uppercase
+4 = special, uppercase, digit
+5 = special, digit, uppercase
+```
+
+## Full block index formula
+
+Each full block corresponds to an index.
+
+The components are:
+
+```text
+lowercase_index = 0 to 25
+uppercase_index = 0 to 25
+digit_index     = 0 to 9
+special_index   = 0 to 7
+order_index     = 0 to 5
+```
+
+The index is calculated as:
+
+```text
+index =
+((((lowercase_index * 26 + uppercase_index) * 10 + digit_index) * 8 + special_index) * 6 + order_index)
+```
+
+For encoding, the 18-bit value is treated as this index.
+
+For decoding, the block is converted back into this index, and the index becomes the recovered 18-bit value.
+
+A decoder should reject a full block if its index is greater than:
+
+```text
+262143
+```
+
+## Short final 3-character block
+
+If the input does not end exactly on an 18-bit boundary, the remaining bits are encoded using one final 3-character block.
+
+This block:
+
+```text
+is always exactly 3 characters
+appears only at the end
+uses the 70-character combined alphabet
+does not need to contain every character type
+```
+
+The final leftover bit length can only be one of:
+
+```text
+2, 4, 6, 8, 10, 12, 14, 16
+```
+
+This happens because the original input is byte-based, while full blocks consume 18 bits.
+
+## Short block index ranges
+
+The short block encodes both the leftover bit length and the leftover bit value.
+
+Use these offsets:
+
+```text
+2 bits:    offset 0
+4 bits:    offset 4
+6 bits:    offset 20
+8 bits:    offset 84
+10 bits:   offset 340
+12 bits:   offset 1364
+14 bits:   offset 5460
+16 bits:   offset 21844
+```
+
+The short block index is:
+
+```text
+short_index = offset_for_leftover_bit_length + leftover_value
+```
+
+The largest required short index is:
+
+```text
+87379
+```
+
+Since a 3-character base-70 block can represent:
+
+```text
+70 * 70 * 70 = 343,000
+```
+
+values, there is more than enough space.
+
+A decoder should reject a short block if its decoded short index is greater than:
+
+```text
+87379
+```
+
+## Short block base-70 conversion
+
+To encode a short index as 3 characters, use the combined 70-character alphabet.
+
+The first character is the highest base-70 digit.
+
+```text
+char1_index = floor(short_index / 4900)
+char2_index = floor((short_index % 4900) / 70)
+char3_index = short_index % 70
+```
+
+Then each index is converted to the matching character from the combined alphabet.
+
+To decode, reverse this:
+
+```text
+short_index =
+char1_index * 4900
++ char2_index * 70
++ char3_index
+```
+
+Then determine which range the short index belongs to, subtract that range’s offset, and recover the leftover bit length and leftover bit value.
+
+## Valid encoded lengths
+
+An encoded string is valid only if its length is:
+
+```text
+0 mod 4
+```
+
+or:
+
+```text
+3 mod 4
+```
+
+So these are valid:
+
+```text
+0 characters
+3 characters
+4 characters
+7 characters
+8 characters
+11 characters
+12 characters
+```
+
+These are invalid:
+
+```text
+1 character
+2 characters
+5 characters
+6 characters
+9 characters
+10 characters
+```
+
+If the encoded string length is divisible by 4, all blocks are full 4-character blocks.
+
+If the encoded string length has a remainder of 3, the final 3 characters are decoded using the short block rules.
+
+## Empty input
+
+Empty input encodes to an empty string.
+
+```text
+empty bytes → empty string
+empty string → empty bytes
+```
+
+## General encoding process
+
+To encode data:
+
+```text
+1. Read the input as a stream of bits.
+
+2. Whenever at least 18 bits are available:
+   - take the next 18 bits
+   - convert them to an integer from 0 to 262143
+   - encode that integer as one full 4-character block
+
+3. At the end of input:
+   - if no bits remain, output nothing more
+   - if bits remain, encode those leftover bits as one 3-character short block
+```
+
+The encoder only needs to keep a small bit buffer. It does not need to know the total input size in advance.
+
+## General decoding process
+
+To decode data:
+
+```text
+1. If the encoded string is empty, return empty bytes.
+
+2. Check the encoded length.
+   - if length % 4 == 1, reject it
+   - if length % 4 == 2, reject it
+   - if length % 4 == 0, all blocks are full blocks
+   - if length % 4 == 3, the final 3 characters are a short block
+
+3. Decode each full 4-character block:
+   - verify the block structure
+   - extract the lowercase, uppercase, digit, special, and order indexes
+   - calculate the full block index
+   - reject the block if the index is greater than 262143
+   - append the recovered 18 bits to the output bit stream
+
+4. If there is a final 3-character short block:
+   - decode it as a base-70 number
+   - reject it if the short index is greater than 87379
+   - determine the leftover bit length from its range
+   - subtract the range offset to recover the leftover bit value
+   - append exactly that many leftover bits to the output bit stream
+
+5. Convert the recovered bit stream back into bytes.
+
+6. Reject the result if the recovered bit stream does not end on a byte boundary.
+```
+
+## Streaming behavior
+
+Ritchey Encoding Scheme v1 can be used for streamed input.
+
+An encoder can emit each full 4-character block as soon as it has 18 bits available. At the end of the stream, it emits either nothing more or one final 3-character short block.
+
+A decoder can also stream full blocks, but it must handle the possibility that the final 3 characters are a short block. A practical decoder can keep a small pending character buffer and finalize decoding once the end of input is reached.
+

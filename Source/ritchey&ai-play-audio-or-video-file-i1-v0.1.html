@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio and Video Player</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+    }
+
+    .player_page_wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 8px;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .player_page_title {
+      margin: 0 0 16px 0;
+      font-size: 28px;
+    }
+
+    .player_page_text {
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+
+    .player_file_input {
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .player_status {
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #f0f0f0;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+
+    .player_media_holder {
+      width: 100%;
+    }
+
+    .player_audio,
+    .player_video {
+      width: 100%;
+      max-width: 100%;
+      display: none;
+      background: #000000;
+      border-radius: 6px;
+    }
+
+    .player_audio_active,
+    .player_video_active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="player_page_wrap">
+    <h1 class="player_page_title">Audio and Video Player</h1>
+    <p class="player_page_text">
+      Select an audio or video file from your device. The page will detect the file type
+      and play it using the appropriate player.
+    </p>
+
+    <input
+      type="file"
+      id="player_file_input"
+      class="player_file_input"
+      accept="audio/*,video/*"
+    >
+
+    <div id="player_status" class="player_status">No file selected.</div>
+
+    <div class="player_media_holder">
+      <audio id="player_audio" class="player_audio" controls></audio>
+      <video id="player_video" class="player_video" controls></video>
+    </div>
+  </div>
+
+  <script>
+    function player_detect_media_type_from_file(player_selected_file_obj) {
+      if (!player_selected_file_obj) {
+        return false;
+      }
+
+      if (
+        typeof player_selected_file_obj.type === "string" &&
+        player_selected_file_obj.type.indexOf("audio/") === 0
+      ) {
+        return "audio";
+      }
+
+      if (
+        typeof player_selected_file_obj.type === "string" &&
+        player_selected_file_obj.type.indexOf("video/") === 0
+      ) {
+        return "video";
+      }
+
+      if (typeof player_selected_file_obj.name === "string") {
+        var player_file_name_str = player_selected_file_obj.name.toLowerCase();
+
+        if (
+          player_file_name_str.endsWith(".mp3") ||
+          player_file_name_str.endsWith(".wav") ||
+          player_file_name_str.endsWith(".ogg") ||
+          player_file_name_str.endsWith(".m4a") ||
+          player_file_name_str.endsWith(".flac") ||
+          player_file_name_str.endsWith(".aac")
+        ) {
+          return "audio";
+        }
+
+        if (
+          player_file_name_str.endsWith(".mp4") ||
+          player_file_name_str.endsWith(".webm") ||
+          player_file_name_str.endsWith(".ogv") ||
+          player_file_name_str.endsWith(".mov") ||
+          player_file_name_str.endsWith(".mkv")
+        ) {
+          return "video";
+        }
+      }
+
+      return false;
+    }
+
+    function player_clear_current_media() {
+      var player_audio_ele = document.getElementById("player_audio");
+      var player_video_ele = document.getElementById("player_video");
+
+      player_audio_ele.pause();
+      player_video_ele.pause();
+
+      player_audio_ele.removeAttribute("src");
+      player_video_ele.removeAttribute("src");
+
+      player_audio_ele.load();
+      player_video_ele.load();
+
+      player_audio_ele.classList.remove("player_audio_active");
+      player_video_ele.classList.remove("player_video_active");
+    }
+
+    function player_set_status_text(player_status_text_str) {
+      var player_status_ele = document.getElementById("player_status");
+      player_status_ele.textContent = player_status_text_str;
+    }
+
+    function player_load_selected_file() {
+      var player_file_input_ele = document.getElementById("player_file_input");
+      var player_audio_ele = document.getElementById("player_audio");
+      var player_video_ele = document.getElementById("player_video");
+
+      if (
+        !player_file_input_ele.files ||
+        !player_file_input_ele.files[0]
+      ) {
+        player_clear_current_media();
+        player_set_status_text("No file selected.");
+        return false;
+      }
+
+      var player_selected_file_obj = player_file_input_ele.files[0];
+      var player_media_type_str = player_detect_media_type_from_file(player_selected_file_obj);
+
+      player_clear_current_media();
+
+      if (player_media_type_str === false) {
+        player_set_status_text("The selected file does not appear to be a supported audio or video file.");
+        return false;
+      }
+
+      var player_object_url_str = URL.createObjectURL(player_selected_file_obj);
+
+      if (player_media_type_str === "audio") {
+        player_audio_ele.src = player_object_url_str;
+        player_audio_ele.classList.add("player_audio_active");
+        player_set_status_text("Loaded audio file: " + player_selected_file_obj.name);
+      } else if (player_media_type_str === "video") {
+        player_video_ele.src = player_object_url_str;
+        player_video_ele.classList.add("player_video_active");
+        player_set_status_text("Loaded video file: " + player_selected_file_obj.name);
+      }
+
+      return true;
+    }
+
+    document.getElementById("player_file_input").addEventListener("change", player_load_selected_file);
+  </script>
+</body>
+</html>

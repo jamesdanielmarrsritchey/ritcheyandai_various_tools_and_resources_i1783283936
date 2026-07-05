@@ -1,1 +1,3 @@
-# ritcheyandai_various_tools_and_resources_i1783283936
+# Readme
+
+This file is here for compatibility purposes. Read "/Meta/Meta.txt", "/Meta/Description.txt", and "/Meta/Notes.txt" instead.

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Random File Generator</title>
+<style>
+    :root {
+        --bg: #0f172a;
+        --panel: #111827;
+        --panel-2: #1f2937;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --accent: #60a5fa;
+        --accent-2: #2563eb;
+        --border: #374151;
+        --good: #34d399;
+        --bad: #f87171;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(180deg, #0b1220, #111827);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 24px;
+    }
+
+    .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 2rem;
+    }
+
+    p.desc {
+        margin-top: 0;
+        margin-bottom: 24px;
+        color: var(--muted);
+        line-height: 1.5;
+    }
+
+    .panel {
+        background: rgba(17, 24, 39, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 180px;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+        font-size: 0.95rem;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+        width: 100%;
+        font: inherit;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        padding: 12px 14px;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus,
+    textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    button {
+        width: auto;
+        min-width: 180px;
+        cursor: pointer;
+        border: 1px solid var(--accent-2);
+        background: linear-gradient(180deg, var(--accent), var(--accent-2));
+        color: white;
+        font-weight: bold;
+    }
+
+    button.secondary {
+        background: #334155;
+        border-color: #475569;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .status {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #0b1324;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        white-space: pre-wrap;
+    }
+
+    .status.good {
+        color: var(--good);
+    }
+
+    .status.bad {
+        color: var(--bad);
+    }
+
+    .results {
+        margin-top: 20px;
+        display: grid;
+        gap: 12px;
+    }
+
+    .result-box {
+        background: #0b1324;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+    }
+
+    .result-box h2 {
+        margin: 0 0 10px 0;
+        font-size: 1.05rem;
+    }
+
+    .checksum-row {
+        margin-bottom: 12px;
+    }
+
+    .checksum-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .checksum-label {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+    }
+
+    .checksum-value {
+        font-family: monospace;
+        word-break: break-all;
+        line-height: 1.5;
+    }
+
+    .small {
+        font-size: 0.9rem;
+        color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+        .grid,
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        button {
+            width: 100%;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Random File Generator</h1>
+    <p class="desc">
+        Enter a file size, generate a file filled with cryptographically random data, then download it.
+        SHA-1, SHA-256, and SHA-512 checksums are shown for the generated file.
+    </p>
+
+    <div class="panel">
+        <div class="grid">
+            <div>
+                <label for="sizeValue">File Size</label>
+                <input id="sizeValue" type="text" value="1" placeholder="Example: 1 or 25.5" />
+            </div>
+            <div>
+                <label for="sizeUnit">Unit</label>
+                <select id="sizeUnit">
+                    <option value="B">Bytes</option>
+                    <option value="KB">KB</option>
+                    <option value="MB" selected>MB</option>
+                    <option value="GB">GB</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <label for="fileName">Filename</label>
+                <input id="fileName" type="text" value="random-data.bin" />
+            </div>
+            <div>
+                <label for="chunkSize">Generation Chunk Size</label>
+                <select id="chunkSize">
+                    <option value="1048576">1 MB</option>
+                    <option value="4194304" selected>4 MB</option>
+                    <option value="8388608">8 MB</option>
+                    <option value="16777216">16 MB</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="small">
+            Note: very large files may be limited by browser memory.
+        </div>
+
+        <div class="actions">
+            <button id="generateBtn">Generate File</button>
+            <button id="downloadBtn" class="secondary" disabled>Download Last File</button>
+        </div>
+
+        <div id="status" class="status">Ready.</div>
+
+        <div id="results" class="results" hidden>
+            <div class="result-box">
+                <h2>File Information</h2>
+                <div id="fileInfo"></div>
+            </div>
+
+            <div class="result-box">
+                <h2>Checksums</h2>
+                <div class="checksum-row">
+                    <div class="checksum-label">SHA-1</div>
+                    <div id="sha1Out" class="checksum-value"></div>
+                </div>
+                <div class="checksum-row">
+                    <div class="checksum-label">SHA-256</div>
+                    <div id="sha256Out" class="checksum-value"></div>
+                </div>
+                <div class="checksum-row">
+                    <div class="checksum-label">SHA-512</div>
+                    <div id="sha512Out" class="checksum-value"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const sizeValue_ele = document.getElementById("sizeValue");
+    const sizeUnit_ele = document.getElementById("sizeUnit");
+    const fileName_ele = document.getElementById("fileName");
+    const chunkSize_ele = document.getElementById("chunkSize");
+    const generateBtn_ele = document.getElementById("generateBtn");
+    const downloadBtn_ele = document.getElementById("downloadBtn");
+    const status_ele = document.getElementById("status");
+    const results_ele = document.getElementById("results");
+    const fileInfo_ele = document.getElementById("fileInfo");
+    const sha1Out_ele = document.getElementById("sha1Out");
+    const sha256Out_ele = document.getElementById("sha256Out");
+    const sha512Out_ele = document.getElementById("sha512Out");
+
+    let lastBlob_obj = null;
+    let lastObjectUrl_str = "";
+
+    function set_status(var_message_str, var_type_str) {
+        status_ele.textContent = var_message_str;
+        status_ele.className = "status";
+        if (var_type_str === "good") {
+            status_ele.classList.add("good");
+        }
+        if (var_type_str === "bad") {
+            status_ele.classList.add("bad");
+        }
+    }
+
+    function format_bytes(var_bytes_num) {
+        const var_units_arr = ["B", "KB", "MB", "GB", "TB"];
+        let var_value_num = var_bytes_num;
+        let var_index_num = 0;
+
+        while (var_value_num >= 1024 && var_index_num < var_units_arr.length - 1) {
+            var_value_num = var_value_num / 1024;
+            var_index_num++;
+        }
+
+        return var_value_num.toFixed(var_index_num === 0 ? 0 : 2) + " " + var_units_arr[var_index_num];
+    }
+
+    function parse_size_to_bytes() {
+        const var_size_str = String(sizeValue_ele.value).trim();
+        const var_unit_str = sizeUnit_ele.value;
+
+        if (var_size_str === "") {
+            throw new Error("Please enter a file size.");
+        }
+
+        const var_size_num = Number(var_size_str);
+
+        if (!Number.isFinite(var_size_num) || var_size_num < 0) {
+            throw new Error("Please enter a valid non-negative size.");
+        }
+
+        const var_multiplier_obj = {
+            B: 1,
+            KB: 1024,
+            MB: 1024 * 1024,
+            GB: 1024 * 1024 * 1024
+        };
+
+        const var_bytes_num = Math.floor(var_size_num * var_multiplier_obj[var_unit_str]);
+
+        if (var_bytes_num < 0) {
+            throw new Error("Calculated file size is invalid.");
+        }
+
+        return var_bytes_num;
+    }
+
+    function array_buffer_to_hex(var_buffer_obj) {
+        const var_bytes_arr = new Uint8Array(var_buffer_obj);
+        let var_output_str = "";
+        let var_index_num = 0;
+
+        for (var_index_num = 0; var_index_num < var_bytes_arr.length; var_index_num++) {
+            var_output_str += var_bytes_arr[var_index_num].toString(16).padStart(2, "0");
+        }
+
+        return var_output_str;
+    }
+
+    async function hash_array_buffer(var_algorithm_str, var_buffer_obj) {
+        const var_hash_obj = await crypto.subtle.digest(var_algorithm_str, var_buffer_obj);
+        return array_buffer_to_hex(var_hash_obj);
+    }
+
+    function revoke_old_url() {
+        if (lastObjectUrl_str) {
+            URL.revokeObjectURL(lastObjectUrl_str);
+            lastObjectUrl_str = "";
+        }
+    }
+
+    function create_download_url(var_blob_obj) {
+        revoke_old_url();
+        lastObjectUrl_str = URL.createObjectURL(var_blob_obj);
+        return lastObjectUrl_str;
+    }
+
+    async function generate_random_file() {
+        let var_totalBytes_num = 0;
+        let var_chunkSize_num = 0;
+        let var_generated_num = 0;
+        let var_chunks_arr = [];
+        let var_fileName_str = "";
+        let var_bigBuffer_obj = null;
+        let var_offset_num = 0;
+        let var_sha1_str = "";
+        let var_sha256_str = "";
+        let var_sha512_str = "";
+
+        try {
+            generateBtn_ele.disabled = true;
+            downloadBtn_ele.disabled = true;
+            results_ele.hidden = true;
+            sha1Out_ele.textContent = "";
+            sha256Out_ele.textContent = "";
+            sha512Out_ele.textContent = "";
+            fileInfo_ele.textContent = "";
+
+            var_totalBytes_num = parse_size_to_bytes();
+            var_chunkSize_num = Number(chunkSize_ele.value);
+            var_fileName_str = String(fileName_ele.value).trim() || "random-data.bin";
+
+            set_status("Generating random data...", "");
+
+            if (var_totalBytes_num === 0) {
+                var_bigBuffer_obj = new Uint8Array(0);
+            } else {
+                while (var_generated_num < var_totalBytes_num) {
+                    const var_remaining_num = var_totalBytes_num - var_generated_num;
+                    const var_thisChunkSize_num = Math.min(var_chunkSize_num, var_remaining_num);
+                    const var_chunk_obj = new Uint8Array(var_thisChunkSize_num);
+
+                    crypto.getRandomValues(var_chunk_obj);
+                    var_chunks_arr.push(var_chunk_obj);
+
+                    var_generated_num += var_thisChunkSize_num;
+
+                    const var_percent_num = ((var_generated_num / var_totalBytes_num) * 100).toFixed(1);
+                    set_status(
+                        "Generating random data...\n" +
+                        format_bytes(var_generated_num) + " of " + format_bytes(var_totalBytes_num) +
+                        " (" + var_percent_num + "%)",
+                        ""
+                    );
+
+                    await new Promise(function (resolve) {
+                        setTimeout(resolve, 0);
+                    });
+                }
+
+                set_status("Combining file data...", "");
+
+                var_bigBuffer_obj = new Uint8Array(var_totalBytes_num);
+                var_offset_num = 0;
+
+                for (let var_i_num = 0; var_i_num < var_chunks_arr.length; var_i_num++) {
+                    var_bigBuffer_obj.set(var_chunks_arr[var_i_num], var_offset_num);
+                    var_offset_num += var_chunks_arr[var_i_num].length;
+                }
+            }
+
+            set_status("Calculating SHA-1...", "");
+            var_sha1_str = await hash_array_buffer("SHA-1", var_bigBuffer_obj.buffer);
+
+            set_status("Calculating SHA-256...", "");
+            var_sha256_str = await hash_array_buffer("SHA-256", var_bigBuffer_obj.buffer);
+
+            set_status("Calculating SHA-512...", "");
+            var_sha512_str = await hash_array_buffer("SHA-512", var_bigBuffer_obj.buffer);
+
+            lastBlob_obj = new Blob([var_bigBuffer_obj], {
+                type: "application/octet-stream"
+            });
+
+            create_download_url(lastBlob_obj);
+
+            fileInfo_ele.innerHTML =
+                "Filename: " + escape_html(var_fileName_str) + "<br>" +
+                "Size: " + format_bytes(var_totalBytes_num) + " (" + var_totalBytes_num.toLocaleString() + " bytes)";
+
+            sha1Out_ele.textContent = var_sha1_str;
+            sha256Out_ele.textContent = var_sha256_str;
+            sha512Out_ele.textContent = var_sha512_str;
+
+            results_ele.hidden = false;
+            downloadBtn_ele.disabled = false;
+
+            downloadBtn_ele.onclick = function () {
+                const var_link_ele = document.createElement("a");
+                var_link_ele.href = lastObjectUrl_str;
+                var_link_ele.download = var_fileName_str;
+                document.body.appendChild(var_link_ele);
+                var_link_ele.click();
+                var_link_ele.remove();
+            };
+
+            set_status("Done. File generated and checksums calculated.", "good");
+        } catch (var_error_obj) {
+            set_status("Error: " + var_error_obj.message, "bad");
+        } finally {
+            generateBtn_ele.disabled = false;
+        }
+    }
+
+    function escape_html(var_text_str) {
+        return String(var_text_str)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#39;");
+    }
+
+    generateBtn_ele.addEventListener("click", function () {
+        generate_random_file();
+    });
+
+    window.addEventListener("beforeunload", function () {
+        revoke_old_url();
+    });
+})();
+</script>
+</body>
+</html>

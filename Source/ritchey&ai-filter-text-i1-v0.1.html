@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Cleaner</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        margin: 0;
+        padding: 20px;
+        color: #222;
+    }
+
+    .a1b2c3_container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    h1 {
+        margin-top: 0;
+    }
+
+    .a1b2c3_section {
+        margin-bottom: 20px;
+    }
+
+    .a1b2c3_label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .a1b2c3_input_div,
+    .a1b2c3_output_div {
+        width: 100%;
+        min-height: 180px;
+        border: 1px solid #999999;
+        background: #ffffff;
+        padding: 12px;
+        box-sizing: border-box;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+    }
+
+    .a1b2c3_input_div {
+        outline: none;
+    }
+
+    .a1b2c3_output_div {
+        background: #fafafa;
+    }
+
+    .a1b2c3_options {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .a1b2c3_option_row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .a1b2c3_button_row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        padding: 10px 14px;
+        cursor: pointer;
+    }
+
+    .a1b2c3_note {
+        font-size: 14px;
+        color: #555555;
+        margin-top: 8px;
+    }
+
+    .a1b2c3_subheading {
+        font-weight: bold;
+        margin-top: 10px;
+        margin-bottom: 4px;
+    }
+</style>
+</head>
+<body>
+    <div class="a1b2c3_container">
+        <h1>Text Cleaner</h1>
+
+        <div class="a1b2c3_section">
+            <label class="a1b2c3_label" for="a1b2c3_input_div">Enter text</label>
+            <div id="a1b2c3_input_div" class="a1b2c3_input_div" contenteditable="true"></div>
+        </div>
+
+        <div class="a1b2c3_section">
+            <div class="a1b2c3_label">Choose what to remove</div>
+
+            <div class="a1b2c3_subheading">Character filtering</div>
+            <div class="a1b2c3_options">
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_remove_non_letters">
+                    Remove all non-letters
+                </label>
+
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_remove_non_numbers">
+                    Remove all non-numbers
+                </label>
+
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_remove_non_lowercase">
+                    Remove all non-lower-case letters
+                </label>
+
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_remove_special_characters">
+                    Remove all special characters (non letters or numbers)
+                </label>
+            </div>
+
+            <div class="a1b2c3_subheading">Spaces</div>
+            <div class="a1b2c3_options">
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_keep_spaces">
+                    Keep spaces when possible
+                </label>
+
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_remove_spaces">
+                    Remove spaces
+                </label>
+            </div>
+
+            <div class="a1b2c3_subheading">Line endings</div>
+            <div class="a1b2c3_options">
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_keep_line_endings">
+                    Keep line endings when possible
+                </label>
+
+                <label class="a1b2c3_option_row">
+                    <input type="checkbox" id="a1b2c3_remove_line_endings">
+                    Remove line endings
+                </label>
+            </div>
+
+            <div class="a1b2c3_button_row">
+                <button type="button" id="a1b2c3_copy_button">Copy output</button>
+                <button type="button" id="a1b2c3_clear_button">Clear</button>
+            </div>
+
+            <div class="a1b2c3_note">
+                Keep options preserve spaces or line endings during character filtering where possible. Remove options delete them afterward.
+            </div>
+        </div>
+
+        <div class="a1b2c3_section">
+            <label class="a1b2c3_label" for="a1b2c3_output_div">Modified text</label>
+            <div id="a1b2c3_output_div" class="a1b2c3_output_div"></div>
+        </div>
+    </div>
+
+<script>
+(function () {
+    var a1b2c3_input_div = document.getElementById("a1b2c3_input_div");
+    var a1b2c3_output_div = document.getElementById("a1b2c3_output_div");
+
+    var a1b2c3_remove_non_letters = document.getElementById("a1b2c3_remove_non_letters");
+    var a1b2c3_remove_non_numbers = document.getElementById("a1b2c3_remove_non_numbers");
+    var a1b2c3_remove_non_lowercase = document.getElementById("a1b2c3_remove_non_lowercase");
+    var a1b2c3_remove_special_characters = document.getElementById("a1b2c3_remove_special_characters");
+
+    var a1b2c3_keep_spaces = document.getElementById("a1b2c3_keep_spaces");
+    var a1b2c3_remove_spaces = document.getElementById("a1b2c3_remove_spaces");
+
+    var a1b2c3_keep_line_endings = document.getElementById("a1b2c3_keep_line_endings");
+    var a1b2c3_remove_line_endings = document.getElementById("a1b2c3_remove_line_endings");
+
+    var a1b2c3_copy_button = document.getElementById("a1b2c3_copy_button");
+    var a1b2c3_clear_button = document.getElementById("a1b2c3_clear_button");
+
+    function a1b2c3_get_input_text() {
+        return a1b2c3_input_div.innerText || "";
+    }
+
+    function a1b2c3_get_preserve_class() {
+        var a1b2c3_preserve_str = "";
+
+        if (a1b2c3_keep_spaces.checked) {
+            a1b2c3_preserve_str += " ";
+        }
+
+        if (a1b2c3_keep_line_endings.checked) {
+            a1b2c3_preserve_str += "\r\n";
+        }
+
+        return a1b2c3_preserve_str;
+    }
+
+    function a1b2c3_process_text(a1b2c3_text_str) {
+        var a1b2c3_result_str = a1b2c3_text_str;
+        var a1b2c3_preserve_str = a1b2c3_get_preserve_class();
+
+        if (a1b2c3_remove_non_letters.checked) {
+            a1b2c3_result_str = a1b2c3_result_str.replace(new RegExp("[^A-Za-z" + a1b2c3_preserve_str.replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "]", "g"), "");
+        }
+
+        if (a1b2c3_remove_non_numbers.checked) {
+            a1b2c3_result_str = a1b2c3_result_str.replace(new RegExp("[^0-9" + a1b2c3_preserve_str.replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "]", "g"), "");
+        }
+
+        if (a1b2c3_remove_non_lowercase.checked) {
+            a1b2c3_result_str = a1b2c3_result_str.replace(new RegExp("[^a-z" + a1b2c3_preserve_str.replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "]", "g"), "");
+        }
+
+        if (a1b2c3_remove_special_characters.checked) {
+            a1b2c3_result_str = a1b2c3_result_str.replace(new RegExp("[^A-Za-z0-9" + a1b2c3_preserve_str.replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "]", "g"), "");
+        }
+
+        if (a1b2c3_remove_spaces.checked) {
+            a1b2c3_result_str = a1b2c3_result_str.replace(/ /g, "");
+        }
+
+        if (a1b2c3_remove_line_endings.checked) {
+            a1b2c3_result_str = a1b2c3_result_str.replace(/[\r\n]+/g, "");
+        }
+
+        return a1b2c3_result_str;
+    }
+
+    function a1b2c3_update_output() {
+        var a1b2c3_input_text_str = a1b2c3_get_input_text();
+        var a1b2c3_output_text_str = a1b2c3_process_text(a1b2c3_input_text_str);
+        a1b2c3_output_div.textContent = a1b2c3_output_text_str;
+    }
+
+    async function a1b2c3_copy_output() {
+        var a1b2c3_text_str = a1b2c3_output_div.textContent || "";
+
+        try {
+            await navigator.clipboard.writeText(a1b2c3_text_str);
+            a1b2c3_copy_button.textContent = "Copied";
+            setTimeout(function () {
+                a1b2c3_copy_button.textContent = "Copy output";
+            }, 1200);
+        } catch (a1b2c3_error_obj) {
+            alert("Copy failed. You can still select and copy the output manually.");
+        }
+    }
+
+    function a1b2c3_clear_all() {
+        a1b2c3_input_div.textContent = "";
+        a1b2c3_output_div.textContent = "";
+    }
+
+    function a1b2c3_bind_update(a1b2c3_element_obj) {
+        a1b2c3_element_obj.addEventListener("change", a1b2c3_update_output);
+    }
+
+    a1b2c3_input_div.addEventListener("input", a1b2c3_update_output);
+
+    a1b2c3_bind_update(a1b2c3_remove_non_letters);
+    a1b2c3_bind_update(a1b2c3_remove_non_numbers);
+    a1b2c3_bind_update(a1b2c3_remove_non_lowercase);
+    a1b2c3_bind_update(a1b2c3_remove_special_characters);
+    a1b2c3_bind_update(a1b2c3_keep_spaces);
+    a1b2c3_bind_update(a1b2c3_remove_spaces);
+    a1b2c3_bind_update(a1b2c3_keep_line_endings);
+    a1b2c3_bind_update(a1b2c3_remove_line_endings);
+
+    a1b2c3_copy_button.addEventListener("click", a1b2c3_copy_output);
+    a1b2c3_clear_button.addEventListener("click", a1b2c3_clear_all);
+
+    a1b2c3_update_output();
+})();
+</script>
+</body>
+</html>

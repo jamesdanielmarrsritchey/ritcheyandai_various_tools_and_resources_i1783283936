@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Pixel Analyzer i1</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 20px;
+}
+
+.controls {
+    background: white;
+    padding: 15px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
+#original_canvas,
+#outlined_canvas,
+#matching_canvas {
+    display: block;
+    height: 50vh;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    border: 1px solid #999;
+    background: white;
+    margin: 20px 0;
+    image-rendering: pixelated;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+.note {
+    font-size: 0.9em;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Ritchey&AI Pixel Analyzer i1</h1>
+
+<div class="controls">
+    <input type="file" id="image_input" accept="image/*">
+
+    <label>
+        Similarity sensitivity:
+        <input type="range" id="sensitivity_slider" min="0" max="100" value="25">
+        <span id="sensitivity_value">25</span>
+    </label>
+
+    <p class="note">
+        Lower values create smaller colour groups. Higher values merge more similar colours.
+        Click a group in the outlined image to show all matching groups below.
+    </p>
+</div>
+
+<h2>Original Image</h2>
+<canvas id="original_canvas"></canvas>
+
+<h2>Outlined Image</h2>
+<canvas id="outlined_canvas"></canvas>
+
+<h2>Matching Groups</h2>
+<canvas id="matching_canvas"></canvas>
+
+<script>
+var image_input = document.getElementById("image_input");
+var sensitivity_slider = document.getElementById("sensitivity_slider");
+var sensitivity_value = document.getElementById("sensitivity_value");
+
+var original_canvas = document.getElementById("original_canvas");
+var outlined_canvas = document.getElementById("outlined_canvas");
+var matching_canvas = document.getElementById("matching_canvas");
+
+var original_ctx = original_canvas.getContext("2d");
+var outlined_ctx = outlined_canvas.getContext("2d");
+var matching_ctx = matching_canvas.getContext("2d");
+
+var source_image = null;
+var image_data = null;
+
+var groups = [];
+var pixel_group_map = [];
+
+var image_width = 0;
+var image_height = 0;
+
+var max_processing_width = 700;
+var max_processing_height = 700;
+
+var separated_scale = 3;
+
+image_input.addEventListener("change", function () {
+    var file = image_input.files[0];
+
+    if (file == null) {
+        return;
+    }
+
+    var reader = new FileReader();
+
+    reader.onload = function (event) {
+        source_image = new Image();
+
+        source_image.onload = function () {
+            loadImageToCanvas();
+            processImage();
+        };
+
+        source_image.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+sensitivity_slider.addEventListener("input", function () {
+    sensitivity_value.textContent = sensitivity_slider.value;
+
+    if (source_image != null) {
+        loadImageToCanvas();
+        processImage();
+    }
+});
+
+outlined_canvas.addEventListener("click", function (event) {
+    if (groups.length == 0) {
+        return;
+    }
+
+    var rect = outlined_canvas.getBoundingClientRect();
+
+    var canvas_x = Math.floor((event.clientX - rect.left) * (outlined_canvas.width / rect.width));
+    var canvas_y = Math.floor((event.clientY - rect.top) * (outlined_canvas.height / rect.height));
+
+    var original_x = Math.floor(canvas_x / separated_scale);
+    var original_y = Math.floor(canvas_y / separated_scale);
+
+    if (original_x < 0 || original_y < 0 || original_x >= image_width || original_y >= image_height) {
+        return;
+    }
+
+    var group_id = pixel_group_map[original_y * image_width + original_x];
+
+    if (group_id < 0) {
+        return;
+    }
+
+    drawMatchingGroups(group_id);
+});
+
+function loadImageToCanvas() {
+    var scale = 1;
+
+    if (source_image.width > max_processing_width || source_image.height > max_processing_height) {
+        var scale_x = max_processing_width / source_image.width;
+        var scale_y = max_processing_height / source_image.height;
+        scale = Math.min(scale_x, scale_y);
+    }
+
+    image_width = Math.max(1, Math.floor(source_image.width * scale));
+    image_height = Math.max(1, Math.floor(source_image.height * scale));
+
+    original_canvas.width = image_width;
+    original_canvas.height = image_height;
+
+    original_ctx.clearRect(0, 0, image_width, image_height);
+    original_ctx.drawImage(source_image, 0, 0, image_width, image_height);
+
+    image_data = original_ctx.getImageData(0, 0, image_width, image_height);
+}
+
+function processImage() {
+    if (image_data == null) {
+        return;
+    }
+
+    buildGroups();
+    drawOutlinedImage();
+
+    matching_canvas.width = image_width * separated_scale;
+    matching_canvas.height = image_height * separated_scale;
+    matching_ctx.clearRect(0, 0, matching_canvas.width, matching_canvas.height);
+}
+
+function buildGroups() {
+    var threshold = Number(sensitivity_slider.value);
+    var data = image_data.data;
+    var total_pixels = image_width * image_height;
+
+    groups = [];
+    pixel_group_map = new Array(total_pixels);
+
+    var visited = new Array(total_pixels);
+
+    for (var i = 0; i < total_pixels; i++) {
+        visited[i] = false;
+        pixel_group_map[i] = -1;
+    }
+
+    var group_id = 0;
+
+    for (var y = 0; y < image_height; y++) {
+        for (var x = 0; x < image_width; x++) {
+            var start_index = y * image_width + x;
+
+            if (visited[start_index] == true) {
+                continue;
+            }
+
+            var base = getPixelColor(data, start_index);
+
+            var queue = [start_index];
+            var queue_position = 0;
+
+            visited[start_index] = true;
+
+            var pixels = [];
+            var red_sum = 0;
+            var green_sum = 0;
+            var blue_sum = 0;
+
+            while (queue_position < queue.length) {
+                var current_index = queue[queue_position];
+                queue_position++;
+
+                pixels.push(current_index);
+                pixel_group_map[current_index] = group_id;
+
+                var current_color = getPixelColor(data, current_index);
+
+                red_sum += current_color.r;
+                green_sum += current_color.g;
+                blue_sum += current_color.b;
+
+                var cx = current_index % image_width;
+                var cy = Math.floor(current_index / image_width);
+
+                addNeighbor(cx - 1, cy, base, threshold, data, visited, queue);
+                addNeighbor(cx + 1, cy, base, threshold, data, visited, queue);
+                addNeighbor(cx, cy - 1, base, threshold, data, visited, queue);
+                addNeighbor(cx, cy + 1, base, threshold, data, visited, queue);
+            }
+
+            groups.push({
+                id: group_id,
+                pixels: pixels,
+                r: red_sum / pixels.length,
+                g: green_sum / pixels.length,
+                b: blue_sum / pixels.length
+            });
+
+            group_id++;
+        }
+    }
+}
+
+function addNeighbor(x, y, base, threshold, data, visited, queue) {
+    if (x < 0 || y < 0 || x >= image_width || y >= image_height) {
+        return;
+    }
+
+    var index = y * image_width + x;
+
+    if (visited[index] == true) {
+        return;
+    }
+
+    var color = getPixelColor(data, index);
+
+    if (colorsAreSimilar(base, color, threshold) == true) {
+        visited[index] = true;
+        queue.push(index);
+    }
+}
+
+function getPixelColor(data, pixel_index) {
+    var data_index = pixel_index * 4;
+
+    return {
+        r: data[data_index],
+        g: data[data_index + 1],
+        b: data[data_index + 2],
+        a: data[data_index + 3]
+    };
+}
+
+function colorsAreSimilar(a, b, threshold) {
+    var dr = a.r - b.r;
+    var dg = a.g - b.g;
+    var db = a.b - b.b;
+
+    var distance = Math.sqrt((dr * dr) + (dg * dg) + (db * db));
+
+    return distance <= threshold;
+}
+
+function drawOutlinedImage() {
+    var outlined = createShapeOutlinedImage(null);
+
+    outlined_canvas.width = outlined.width;
+    outlined_canvas.height = outlined.height;
+
+    outlined_ctx.putImageData(outlined.image_data, 0, 0);
+}
+
+function drawMatchingGroups(clicked_group_id) {
+    var clicked_group = groups[clicked_group_id];
+    var threshold = Number(sensitivity_slider.value);
+
+    var included_groups = {};
+
+    for (var i = 0; i < groups.length; i++) {
+        var group = groups[i];
+
+        var similar = colorsAreSimilar(
+            { r: clicked_group.r, g: clicked_group.g, b: clicked_group.b },
+            { r: group.r, g: group.g, b: group.b },
+            threshold
+        );
+
+        if (similar == true) {
+            included_groups[group.id] = true;
+        }
+    }
+
+    var outlined = createShapeOutlinedImage(included_groups);
+
+    matching_canvas.width = outlined.width;
+    matching_canvas.height = outlined.height;
+
+    matching_ctx.putImageData(outlined.image_data, 0, 0);
+}
+
+function createShapeOutlinedImage(included_groups) {
+    var new_width = image_width * separated_scale;
+    var new_height = image_height * separated_scale;
+
+    var output_image_data = outlined_ctx.createImageData(new_width, new_height);
+    var output = output_image_data.data;
+    var source = image_data.data;
+
+    fillImageWhite(output);
+
+    for (var y = 0; y < image_height; y++) {
+        for (var x = 0; x < image_width; x++) {
+            var old_index = y * image_width + x;
+            var group_id = pixel_group_map[old_index];
+
+            if (included_groups != null && included_groups[group_id] !== true) {
+                continue;
+            }
+
+            fillBlockFromSource(output, source, new_width, x, y, old_index);
+        }
+    }
+
+    for (var y2 = 0; y2 < image_height; y2++) {
+        for (var x2 = 0; x2 < image_width; x2++) {
+            var old_index2 = y2 * image_width + x2;
+            var group_id2 = pixel_group_map[old_index2];
+
+            if (included_groups != null && included_groups[group_id2] !== true) {
+                continue;
+            }
+
+            drawShapePerimeterForPixel(output, new_width, x2, y2, old_index2, group_id2, included_groups);
+        }
+    }
+
+    return {
+        image_data: output_image_data,
+        width: new_width,
+        height: new_height
+    };
+}
+
+function fillImageWhite(output) {
+    for (var i = 0; i < output.length; i += 4) {
+        output[i] = 255;
+        output[i + 1] = 255;
+        output[i + 2] = 255;
+        output[i + 3] = 255;
+    }
+}
+
+function fillBlockFromSource(output, source, new_width, old_x, old_y, old_index) {
+    var source_index = old_index * 4;
+
+    var r = source[source_index];
+    var g = source[source_index + 1];
+    var b = source[source_index + 2];
+    var a = source[source_index + 3];
+
+    var block_x = old_x * separated_scale;
+    var block_y = old_y * separated_scale;
+
+    for (var yy = 0; yy < separated_scale; yy++) {
+        for (var xx = 0; xx < separated_scale; xx++) {
+            var output_index = ((block_y + yy) * new_width + (block_x + xx)) * 4;
+
+            output[output_index] = r;
+            output[output_index + 1] = g;
+            output[output_index + 2] = b;
+            output[output_index + 3] = a;
+        }
+    }
+}
+
+function drawShapePerimeterForPixel(output, new_width, old_x, old_y, old_index, group_id, included_groups) {
+    var block_x = old_x * separated_scale;
+    var block_y = old_y * separated_scale;
+
+    if (isDifferentOrMissingGroup(old_x - 1, old_y, group_id, included_groups) == true) {
+        setOutputPixelBlack(output, new_width, block_x, block_y);
+        setOutputPixelBlack(output, new_width, block_x, block_y + 1);
+        setOutputPixelBlack(output, new_width, block_x, block_y + 2);
+    }
+
+    if (isDifferentOrMissingGroup(old_x + 1, old_y, group_id, included_groups) == true) {
+        setOutputPixelBlack(output, new_width, block_x + 2, block_y);
+        setOutputPixelBlack(output, new_width, block_x + 2, block_y + 1);
+        setOutputPixelBlack(output, new_width, block_x + 2, block_y + 2);
+    }
+
+    if (isDifferentOrMissingGroup(old_x, old_y - 1, group_id, included_groups) == true) {
+        setOutputPixelBlack(output, new_width, block_x, block_y);
+        setOutputPixelBlack(output, new_width, block_x + 1, block_y);
+        setOutputPixelBlack(output, new_width, block_x + 2, block_y);
+    }
+
+    if (isDifferentOrMissingGroup(old_x, old_y + 1, group_id, included_groups) == true) {
+        setOutputPixelBlack(output, new_width, block_x, block_y + 2);
+        setOutputPixelBlack(output, new_width, block_x + 1, block_y + 2);
+        setOutputPixelBlack(output, new_width, block_x + 2, block_y + 2);
+    }
+}
+
+function isDifferentOrMissingGroup(x, y, group_id, included_groups) {
+    if (x < 0 || y < 0 || x >= image_width || y >= image_height) {
+        return true;
+    }
+
+    var neighbor_id = pixel_group_map[y * image_width + x];
+
+    if (included_groups != null && included_groups[neighbor_id] !== true) {
+        return true;
+    }
+
+    if (neighbor_id != group_id) {
+        return true;
+    }
+
+    return false;
+}
+
+function setOutputPixelBlack(output, width, x, y) {
+    var index = (y * width + x) * 4;
+
+    output[index] = 0;
+    output[index + 1] = 0;
+    output[index + 2] = 0;
+    output[index + 3] = 255;
+}
+</script>
+
+</body>
+</html>

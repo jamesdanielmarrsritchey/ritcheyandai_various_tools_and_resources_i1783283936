@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Image Analyzer i1</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.controls {
+    background: white;
+    padding: 15px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
+.image_area {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.image_box {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 10px;
+    width: 45%;
+    min-width: 300px;
+}
+
+.viewport {
+    width: 100%;
+    height: 500px;
+    overflow: hidden;
+    border: 1px solid #999;
+    background: #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+canvas {
+    image-rendering: pixelated;
+    transform-origin: center center;
+}
+
+.zoom_controls {
+    margin: 10px 0;
+    text-align: center;
+}
+
+button {
+    padding: 8px 12px;
+    margin: 3px;
+}
+
+input {
+    padding: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Ritchey&AI Image Analyzer i1</h1>
+
+<div class="controls">
+    <label>
+        Load image:
+        <input type="file" id="image_input" accept="image/*">
+    </label>
+
+    <label>
+        Colour ranges:
+        <input type="number" id="range_count" min="2" max="32" value="6">
+    </label>
+
+    <button onclick="reduce_image_colours()">Process Image</button>
+</div>
+
+<div class="image_area">
+
+    <div class="image_box">
+        <h2>Original Image</h2>
+
+        <div class="zoom_controls">
+            <button onclick="zoom_image('original', -0.1)">Zoom Out</button>
+            <span id="original_zoom_text">100%</span>
+            <button onclick="zoom_image('original', 0.1)">Zoom In</button>
+            <button onclick="reset_zoom('original')">Reset</button>
+        </div>
+
+        <div class="viewport">
+            <canvas id="original_canvas"></canvas>
+        </div>
+    </div>
+
+    <div class="image_box">
+        <h2>Reduced Image</h2>
+
+        <div class="zoom_controls">
+            <button onclick="zoom_image('reduced', -0.1)">Zoom Out</button>
+            <span id="reduced_zoom_text">100%</span>
+            <button onclick="zoom_image('reduced', 0.1)">Zoom In</button>
+            <button onclick="reset_zoom('reduced')">Reset</button>
+        </div>
+
+        <div class="viewport">
+            <canvas id="reduced_canvas"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+var loaded_image = null;
+
+var original_zoom = 1;
+var reduced_zoom = 1;
+
+var strong_colours = [
+    [0, 255, 0],       // lime
+    [0, 0, 128],       // navy
+    [255, 255, 0],     // yellow
+    [255, 0, 0],       // red
+    [0, 255, 255],     // cyan
+    [255, 0, 255],     // magenta
+    [255, 128, 0],     // orange
+    [128, 0, 255],     // purple
+    [0, 128, 0],       // green
+    [0, 0, 255],       // blue
+    [128, 64, 0],      // brown
+    [255, 192, 203],   // pink
+    [0, 128, 128],     // teal
+    [128, 128, 0],     // olive
+    [255, 255, 255],   // white
+    [0, 0, 0]          // black
+];
+
+document.getElementById("image_input").addEventListener("change", function(event) {
+    var file = event.target.files[0];
+
+    if (file == null) {
+        return;
+    }
+
+    var reader = new FileReader();
+
+    reader.onload = function(load_event) {
+        var img = new Image();
+
+        img.onload = function() {
+            loaded_image = img;
+            draw_original_image();
+        };
+
+        img.src = load_event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+function draw_original_image() {
+    var canvas = document.getElementById("original_canvas");
+    var context = canvas.getContext("2d");
+
+    canvas.width = loaded_image.width;
+    canvas.height = loaded_image.height;
+
+    context.drawImage(loaded_image, 0, 0);
+
+    fit_canvas_to_viewport(canvas);
+}
+
+function reduce_image_colours() {
+    if (loaded_image == null) {
+        alert("Please load an image first.");
+        return;
+    }
+
+    var range_count = parseInt(document.getElementById("range_count").value, 10);
+
+    if (range_count < 2) {
+        range_count = 2;
+    }
+
+    if (range_count > strong_colours.length) {
+        range_count = strong_colours.length;
+    }
+
+    var source_canvas = document.createElement("canvas");
+    var source_context = source_canvas.getContext("2d");
+
+    source_canvas.width = loaded_image.width;
+    source_canvas.height = loaded_image.height;
+
+    source_context.drawImage(loaded_image, 0, 0);
+
+    var image_data = source_context.getImageData(
+        0,
+        0,
+        source_canvas.width,
+        source_canvas.height
+    );
+
+    var data = image_data.data;
+
+    for (var i = 0; i < data.length; i += 4) {
+        var red = data[i];
+        var green = data[i + 1];
+        var blue = data[i + 2];
+
+        var brightness = Math.round(
+            (red * 0.299) +
+            (green * 0.587) +
+            (blue * 0.114)
+        );
+
+        var range_index = Math.floor((brightness / 256) * range_count);
+
+        if (range_index >= range_count) {
+            range_index = range_count - 1;
+        }
+
+        var new_colour = strong_colours[range_index];
+
+        data[i] = new_colour[0];
+        data[i + 1] = new_colour[1];
+        data[i + 2] = new_colour[2];
+    }
+
+    var output_canvas = document.getElementById("reduced_canvas");
+    var output_context = output_canvas.getContext("2d");
+
+    output_canvas.width = source_canvas.width;
+    output_canvas.height = source_canvas.height;
+
+    output_context.putImageData(image_data, 0, 0);
+
+    fit_canvas_to_viewport(output_canvas);
+}
+
+function fit_canvas_to_viewport(canvas) {
+    canvas.style.maxWidth = "100%";
+    canvas.style.maxHeight = "100%";
+}
+
+function zoom_image(type, amount) {
+    if (type == "original") {
+        original_zoom += amount;
+
+        if (original_zoom < 0.1) {
+            original_zoom = 0.1;
+        }
+
+        apply_zoom("original_canvas", original_zoom);
+        document.getElementById("original_zoom_text").textContent = Math.round(original_zoom * 100) + "%";
+    }
+
+    if (type == "reduced") {
+        reduced_zoom += amount;
+
+        if (reduced_zoom < 0.1) {
+            reduced_zoom = 0.1;
+        }
+
+        apply_zoom("reduced_canvas", reduced_zoom);
+        document.getElementById("reduced_zoom_text").textContent = Math.round(reduced_zoom * 100) + "%";
+    }
+}
+
+function reset_zoom(type) {
+    if (type == "original") {
+        original_zoom = 1;
+        apply_zoom("original_canvas", original_zoom);
+        document.getElementById("original_zoom_text").textContent = "100%";
+    }
+
+    if (type == "reduced") {
+        reduced_zoom = 1;
+        apply_zoom("reduced_canvas", reduced_zoom);
+        document.getElementById("reduced_zoom_text").textContent = "100%";
+    }
+}
+
+function apply_zoom(canvas_id, zoom_value) {
+    var canvas = document.getElementById(canvas_id);
+    canvas.style.transform = "scale(" + zoom_value + ")";
+}
+</script>
+
+</body>
+</html>

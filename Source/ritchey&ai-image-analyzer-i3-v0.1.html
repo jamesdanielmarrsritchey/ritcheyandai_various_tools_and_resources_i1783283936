@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Image Analyzer i3</title>
+
+<style>
+	body {
+		font-family: Arial, sans-serif;
+		margin: 20px;
+		background: #f2f2f2;
+	}
+
+	.controls {
+		margin-bottom: 20px;
+		padding: 12px;
+		background: white;
+		border: 1px solid #ccc;
+	}
+
+	input[type="text"] {
+		width: 420px;
+		max-width: 100%;
+		padding: 6px;
+	}
+
+	button {
+		padding: 6px 12px;
+		margin: 4px;
+		cursor: pointer;
+	}
+
+	.image_section {
+		margin-top: 20px;
+		background: white;
+		padding: 12px;
+		border: 1px solid #ccc;
+	}
+
+	img,
+	canvas {
+		height: 100vh;
+		width: auto;
+		max-width: none;
+		display: block;
+		background:
+			linear-gradient(45deg, #ccc 25%, transparent 25%),
+			linear-gradient(-45deg, #ccc 25%, transparent 25%),
+			linear-gradient(45deg, transparent 75%, #ccc 75%),
+			linear-gradient(-45deg, transparent 75%, #ccc 75%);
+		background-size: 20px 20px;
+		background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+	}
+
+	.warning {
+		color: #b00000;
+		margin-top: 10px;
+	}
+</style>
+</head>
+
+<body>
+
+<h1>Ritchey&AI Image Analyzer i3</h1>
+
+<div class="controls">
+	<p>
+		<input type="file" id="image_input" accept="image/*">
+	</p>
+
+	<p>
+		<label for="range_input">Excluded colour ranges:</label><br>
+		<input type="text" id="range_input" value="0-10, 500-9900, 11-450">
+	</p>
+
+	<p>
+		<button onclick="processImage()">Apply Ranges</button>
+	</p>
+
+	<div id="warning_box" class="warning"></div>
+</div>
+
+<div class="image_section">
+	<h2>Original Image</h2>
+	<button onclick="resizeOriginal(-10)">-</button>
+	<button onclick="resizeOriginal(10)">+</button>
+	<br><br>
+	<img id="original_image">
+</div>
+
+<div class="image_section">
+	<h2>Modified Image</h2>
+	<button onclick="resizeModified(-10)">-</button>
+	<button onclick="resizeModified(10)">+</button>
+	<br><br>
+	<canvas id="modified_canvas"></canvas>
+</div>
+
+<script>
+	var original_image = document.getElementById("original_image");
+	var modified_canvas = document.getElementById("modified_canvas");
+	var modified_context = modified_canvas.getContext("2d");
+
+	var original_height_percent = 100;
+	var modified_height_percent = 100;
+
+	document.getElementById("image_input").addEventListener("change", function(event) {
+		var file = event.target.files[0];
+
+		if (file == null) {
+			return;
+		}
+
+		var reader = new FileReader();
+
+		reader.onload = function(load_event) {
+			original_image.src = load_event.target.result;
+		};
+
+		reader.readAsDataURL(file);
+	});
+
+	original_image.onload = function() {
+		processImage();
+	};
+
+	function parseRanges(range_text) {
+		var parts = range_text.split(",");
+		var ranges = [];
+		var warning_box = document.getElementById("warning_box");
+		var warnings = [];
+
+		for (var i = 0; i < parts.length; i++) {
+			var part = parts[i].trim();
+
+			if (part == "") {
+				continue;
+			}
+
+			var range_parts = part.split("-");
+
+			if (range_parts.length != 2) {
+				warnings.push("Invalid range skipped: " + part);
+				continue;
+			}
+
+			var start = parseInt(range_parts[0].trim(), 10);
+			var end = parseInt(range_parts[1].trim(), 10);
+
+			if (isNaN(start) == true || isNaN(end) == true) {
+				warnings.push("Invalid range skipped: " + part);
+				continue;
+			}
+
+			if (start > end) {
+				var temp = start;
+				start = end;
+				end = temp;
+			}
+
+			if (start < 0) {
+				start = 0;
+			}
+
+			if (end > 16777215) {
+				end = 16777215;
+			}
+
+			ranges.push({
+				start: start,
+				end: end
+			});
+		}
+
+		warning_box.innerHTML = warnings.join("<br>");
+
+		return ranges;
+	}
+
+	function colourNumberFromRgb(red, green, blue) {
+		return (red * 65536) + (green * 256) + blue;
+	}
+
+	function numberIsInRanges(number, ranges) {
+		for (var i = 0; i < ranges.length; i++) {
+			if (number >= ranges[i].start && number <= ranges[i].end) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	function processImage() {
+		if (original_image.src == "") {
+			return;
+		}
+
+		var ranges = parseRanges(document.getElementById("range_input").value);
+
+		modified_canvas.width = original_image.naturalWidth;
+		modified_canvas.height = original_image.naturalHeight;
+
+		modified_context.clearRect(0, 0, modified_canvas.width, modified_canvas.height);
+		modified_context.drawImage(original_image, 0, 0);
+
+		var image_data = modified_context.getImageData(0, 0, modified_canvas.width, modified_canvas.height);
+		var data = image_data.data;
+
+		for (var i = 0; i < data.length; i += 4) {
+			var red = data[i];
+			var green = data[i + 1];
+			var blue = data[i + 2];
+
+			var colour_number = colourNumberFromRgb(red, green, blue);
+
+			if (numberIsInRanges(colour_number, ranges) == true) {
+				data[i + 3] = 0;
+			}
+		}
+
+		modified_context.putImageData(image_data, 0, 0);
+	}
+
+	function resizeOriginal(amount) {
+		original_height_percent += amount;
+
+		if (original_height_percent < 10) {
+			original_height_percent = 10;
+		}
+
+		original_image.style.height = original_height_percent + "vh";
+	}
+
+	function resizeModified(amount) {
+		modified_height_percent += amount;
+
+		if (modified_height_percent < 10) {
+			modified_height_percent = 10;
+		}
+
+		modified_canvas.style.height = modified_height_percent + "vh";
+	}
+</script>
+
+</body>
+</html>

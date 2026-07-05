@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Emoji Lister</title>
+<style>
+	body {
+		font-family: Arial, sans-serif;
+		background: #121212;
+		color: #eeeeee;
+		margin: 0;
+		padding: 20px;
+	}
+
+	h1, h2 {
+		text-align: center;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		margin-bottom: 40px;
+		background: #1e1e1e;
+	}
+
+	th, td {
+		border: 1px solid #444;
+		padding: 10px;
+		text-align: left;
+	}
+
+	th {
+		background: #2d2d2d;
+	}
+
+	.character {
+		font-size: 28px;
+		text-align: center;
+		cursor: pointer;
+		user-select: none;
+		width: 80px;
+	}
+
+	.character:hover {
+		background: #333333;
+	}
+
+	.copy-message {
+		position: fixed;
+		top: 15px;
+		right: 15px;
+		background: #2e7d32;
+		color: white;
+		padding: 10px 14px;
+		border-radius: 6px;
+		display: none;
+		z-index: 1000;
+	}
+</style>
+</head>
+<body>
+
+<div class="copy-message" id="copyMessage">Copied!</div>
+
+<h1>Ritchey&AI Emoji Lister</h1>
+
+<h2>Emoji</h2>
+<table>
+	<thead>
+		<tr>
+			<th>Character</th>
+			<th>Text Equivalent</th>
+			<th>Depicts</th>
+		</tr>
+	</thead>
+	<tbody id="emojiTable"></tbody>
+</table>
+
+<h2>Other Visual Characters</h2>
+<table>
+	<thead>
+		<tr>
+			<th>Character</th>
+			<th>Depicts</th>
+		</tr>
+	</thead>
+	<tbody id="visualTable"></tbody>
+</table>
+
+<script>
+var emoji_items = [
+	["😀", ":D", "Grinning face"],
+	["🙂", ":)", "Small smile"],
+	["😊", "^_^", "Warm happy smile"],
+	["😂", ":'D", "Laughing with tears"],
+	["🤣", "xD", "Rolling laughter"],
+	["😉", ";)", "Winking face"],
+	["😍", "<3", "Heart eyes / love"],
+	["😘", ":*", "Blowing a kiss"],
+	["😎", "B)", "Cool face with sunglasses"],
+	["😐", ":|", "Neutral face"],
+	["🙁", ":(", "Sad face"],
+	["😢", ":'(", "Crying face"],
+	["😭", "T_T", "Loud crying"],
+	["😡", ">:(", "Angry face"],
+	["😮", ":O", "Surprised face"],
+	["😴", "-_- zzz", "Sleeping face"],
+	["🤔", "hmm", "Thinking face"],
+	["👍", "+1", "Thumbs up"],
+	["👎", "-1", "Thumbs down"],
+	["👏", "*clap*", "Clapping hands"],
+	["🙏", "please", "Praying or thankful hands"],
+	["❤️", "<3", "Red heart"],
+	["💔", "</3", "Broken heart"],
+	["⭐", "*", "Star"],
+	["🔥", "fire", "Fire / excellent"],
+	["🎉", "party", "Celebration"],
+	["✅", "yes", "Check mark / correct"],
+	["❌", "no", "Cross mark / incorrect"],
+	["⚠️", "warning", "Warning sign"],
+	["💡", "idea", "Light bulb / idea"]
+];
+
+var visual_items = [
+	["★", "Black star"],
+	["☆", "White star"],
+	["♡", "White heart"],
+	["♥", "Black heart"],
+	["♦", "Diamond"],
+	["♣", "Club suit"],
+	["♠", "Spade suit"],
+	["✓", "Check mark"],
+	["✗", "Cross mark"],
+	["→", "Right arrow"],
+	["←", "Left arrow"],
+	["↑", "Up arrow"],
+	["↓", "Down arrow"],
+	["↔", "Left-right arrow"],
+	["•", "Bullet point"],
+	["◦", "Small bullet point"],
+	["■", "Black square"],
+	["□", "White square"],
+	["●", "Black circle"],
+	["○", "White circle"],
+	["▲", "Up triangle"],
+	["▼", "Down triangle"],
+	["◆", "Black diamond"],
+	["◇", "White diamond"],
+	["∞", "Infinity"],
+	["§", "Section symbol"],
+	["¶", "Paragraph symbol"],
+	["©", "Copyright symbol"],
+	["®", "Registered trademark"],
+	["™", "Trademark symbol"]
+];
+
+function copy_text(text) {
+	navigator.clipboard.writeText(text).then(function() {
+		show_copy_message();
+	}).catch(function() {
+		var textarea = document.createElement("textarea");
+		textarea.value = text;
+		document.body.appendChild(textarea);
+		textarea.select();
+		document.execCommand("copy");
+		document.body.removeChild(textarea);
+		show_copy_message();
+	});
+}
+
+function show_copy_message() {
+	var message = document.getElementById("copyMessage");
+	message.style.display = "block";
+
+	setTimeout(function() {
+		message.style.display = "none";
+	}, 1200);
+}
+
+function build_emoji_table() {
+	var table = document.getElementById("emojiTable");
+
+	for (var i = 0; i < emoji_items.length; i++) {
+		var row = document.createElement("tr");
+
+		var character_cell = document.createElement("td");
+		character_cell.className = "character";
+		character_cell.textContent = emoji_items[i][0];
+		character_cell.onclick = (function(character) {
+			return function() {
+				copy_text(character);
+			};
+		})(emoji_items[i][0]);
+
+		var text_cell = document.createElement("td");
+		text_cell.textContent = emoji_items[i][1];
+
+		var description_cell = document.createElement("td");
+		description_cell.textContent = emoji_items[i][2];
+
+		row.appendChild(character_cell);
+		row.appendChild(text_cell);
+		row.appendChild(description_cell);
+
+		table.appendChild(row);
+	}
+}
+
+function build_visual_table() {
+	var table = document.getElementById("visualTable");
+
+	for (var i = 0; i < visual_items.length; i++) {
+		var row = document.createElement("tr");
+
+		var character_cell = document.createElement("td");
+		character_cell.className = "character";
+		character_cell.textContent = visual_items[i][0];
+		character_cell.onclick = (function(character) {
+			return function() {
+				copy_text(character);
+			};
+		})(visual_items[i][0]);
+
+		var description_cell = document.createElement("td");
+		description_cell.textContent = visual_items[i][1];
+
+		row.appendChild(character_cell);
+		row.appendChild(description_cell);
+
+		table.appendChild(row);
+	}
+}
+
+build_emoji_table();
+build_visual_table();
+</script>
+
+</body>
+</html>

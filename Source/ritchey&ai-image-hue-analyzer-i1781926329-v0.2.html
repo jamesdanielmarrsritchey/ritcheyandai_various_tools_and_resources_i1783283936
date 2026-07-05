@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritchey&AI Image Hue Analyzer i1781926329 v0.2</title>
+<style>
+	body {
+		font-family: Arial, sans-serif;
+		margin: 20px;
+		background: #f4f4f4;
+		color: #222;
+	}
+
+	.controls {
+		background: white;
+		padding: 15px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+	}
+
+	label {
+		display: inline-block;
+		margin: 8px 12px 8px 0;
+	}
+
+	canvas {
+		display: block;
+		margin: 15px 0;
+		border: 1px solid #999;
+		background: white;
+		max-width: 90vw;
+		height: 50vh;
+		width: auto;
+		object-fit: contain;
+	}
+
+	button {
+		padding: 6px 12px;
+		margin: 4px;
+		cursor: pointer;
+	}
+
+	.result {
+		font-weight: bold;
+		margin-top: 20px;
+	}
+</style>
+</head>
+<body>
+
+<h1>Hue Pixel Checker</h1>
+
+<div class="controls">
+	<label>
+		Load image:
+		<input type="file" id="imageInput" accept="image/*">
+	</label>
+
+	<label>
+		Hue:
+		<select id="hueSelect">
+			<option value="red">Red</option>
+			<option value="green">Green</option>
+			<option value="blue">Blue</option>
+		</select>
+	</label>
+
+	<label>
+		Hue sensitivity:
+		<input type="number" id="sensitivityInput" min="0" max="180" value="15">
+	</label>
+
+	<label>
+		Minimum saturation:
+		<input type="number" id="saturationInput" min="0" max="1" step="0.01" value="0.60">
+	</label>
+
+	<label>
+		Minimum brightness:
+		<input type="number" id="brightnessInput" min="0" max="1" step="0.01" value="0.25">
+	</label>
+
+	<label>
+		Minimum dominance:
+		<input type="number" id="dominanceInput" min="0" max="255" value="60">
+	</label>
+
+	<button id="processButton">Check Hue</button>
+
+	<br>
+
+	<button id="zoomOutButton">-</button>
+	<button id="zoomInButton">+</button>
+</div>
+
+<h2>Original Image</h2>
+<canvas id="originalCanvas"></canvas>
+
+<div class="result" id="matchReport">Matching pixels: 0</div>
+
+<h2>Modified Image</h2>
+<canvas id="modifiedCanvas"></canvas>
+
+<script>
+var imageInput = document.getElementById("imageInput");
+var hueSelect = document.getElementById("hueSelect");
+var sensitivityInput = document.getElementById("sensitivityInput");
+var saturationInput = document.getElementById("saturationInput");
+var brightnessInput = document.getElementById("brightnessInput");
+var dominanceInput = document.getElementById("dominanceInput");
+var processButton = document.getElementById("processButton");
+var zoomInButton = document.getElementById("zoomInButton");
+var zoomOutButton = document.getElementById("zoomOutButton");
+var matchReport = document.getElementById("matchReport");
+
+var originalCanvas = document.getElementById("originalCanvas");
+var modifiedCanvas = document.getElementById("modifiedCanvas");
+
+var originalContext = originalCanvas.getContext("2d");
+var modifiedContext = modifiedCanvas.getContext("2d");
+
+var loadedImage = null;
+var zoomLevel = 1;
+
+imageInput.addEventListener("change", function () {
+	var file = imageInput.files[0];
+
+	if (file == null) {
+		return;
+	}
+
+	var reader = new FileReader();
+
+	reader.onload = function (event) {
+		var img = new Image();
+
+		img.onload = function () {
+			loadedImage = img;
+			drawOriginalImage();
+			processImage();
+		};
+
+		img.src = event.target.result;
+	};
+
+	reader.readAsDataURL(file);
+});
+
+processButton.addEventListener("click", function () {
+	processImage();
+});
+
+zoomInButton.addEventListener("click", function () {
+	zoomLevel = zoomLevel + 0.1;
+	updateCanvasDisplaySize();
+});
+
+zoomOutButton.addEventListener("click", function () {
+	zoomLevel = zoomLevel - 0.1;
+
+	if (zoomLevel < 0.1) {
+		zoomLevel = 0.1;
+	}
+
+	updateCanvasDisplaySize();
+});
+
+function drawOriginalImage() {
+	if (loadedImage == null) {
+		return;
+	}
+
+	originalCanvas.width = loadedImage.width;
+	originalCanvas.height = loadedImage.height;
+
+	modifiedCanvas.width = loadedImage.width;
+	modifiedCanvas.height = loadedImage.height;
+
+	originalContext.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+	originalContext.drawImage(loadedImage, 0, 0);
+
+	updateCanvasDisplaySize();
+}
+
+function processImage() {
+	if (loadedImage == null) {
+		return;
+	}
+
+	var selectedHue = hueSelect.value;
+	var sensitivity = parseFloat(sensitivityInput.value);
+	var minimumSaturation = parseFloat(saturationInput.value);
+	var minimumBrightness = parseFloat(brightnessInput.value);
+	var dominance = parseFloat(dominanceInput.value);
+
+	if (isNaN(sensitivity) == true) {
+		sensitivity = 15;
+	}
+
+	if (isNaN(minimumSaturation) == true) {
+		minimumSaturation = 0.60;
+	}
+
+	if (isNaN(minimumBrightness) == true) {
+		minimumBrightness = 0.25;
+	}
+
+	if (isNaN(dominance) == true) {
+		dominance = 60;
+	}
+
+	var imageData = originalContext.getImageData(0, 0, originalCanvas.width, originalCanvas.height);
+	var data = imageData.data;
+	var matchingPixels = 0;
+
+	var targetHue = getTargetHue(selectedHue);
+
+	for (var i = 0; i < data.length; i = i + 4) {
+		var red = data[i];
+		var green = data[i + 1];
+		var blue = data[i + 2];
+		var alpha = data[i + 3];
+
+		if (alpha > 0) {
+			var hue = rgbToHue(red, green, blue);
+			var distance = getHueDistance(hue, targetHue);
+			var hsl = rgbToHsl(red, green, blue);
+			var dominantEnough = isDominantHue(red, green, blue, selectedHue, dominance);
+
+			if (
+				distance <= sensitivity &&
+				hsl.saturation >= minimumSaturation &&
+				hsl.lightness >= minimumBrightness &&
+				dominantEnough == true
+			) {
+				data[i] = 0;
+				data[i + 1] = 255;
+				data[i + 2] = 0;
+				data[i + 3] = 255;
+
+				matchingPixels = matchingPixels + 1;
+			}
+		}
+	}
+
+	modifiedContext.putImageData(imageData, 0, 0);
+
+	matchReport.textContent = "Matching pixels: " + matchingPixels;
+	updateCanvasDisplaySize();
+}
+
+function getTargetHue(hueName) {
+	if (hueName == "red") {
+		return 0;
+	}
+
+	if (hueName == "green") {
+		return 120;
+	}
+
+	if (hueName == "blue") {
+		return 240;
+	}
+
+	return 0;
+}
+
+function rgbToHue(red, green, blue) {
+	red = red / 255;
+	green = green / 255;
+	blue = blue / 255;
+
+	var max = Math.max(red, green, blue);
+	var min = Math.min(red, green, blue);
+	var difference = max - min;
+	var hue = 0;
+
+	if (difference == 0) {
+		return 0;
+	}
+
+	if (max == red) {
+		hue = 60 * (((green - blue) / difference) % 6);
+	} else if (max == green) {
+		hue = 60 * (((blue - red) / difference) + 2);
+	} else {
+		hue = 60 * (((red - green) / difference) + 4);
+	}
+
+	if (hue < 0) {
+		hue = hue + 360;
+	}
+
+	return hue;
+}
+
+function rgbToHsl(red, green, blue) {
+	red = red / 255;
+	green = green / 255;
+	blue = blue / 255;
+
+	var max = Math.max(red, green, blue);
+	var min = Math.min(red, green, blue);
+	var lightness = (max + min) / 2;
+	var saturation = 0;
+
+	if (max != min) {
+		var difference = max - min;
+
+		if (lightness > 0.5) {
+			saturation = difference / (2 - max - min);
+		} else {
+			saturation = difference / (max + min);
+		}
+	}
+
+	return {
+		saturation: saturation,
+		lightness: lightness
+	};
+}
+
+function getHueDistance(hue1, hue2) {
+	var difference = Math.abs(hue1 - hue2);
+
+	if (difference > 180) {
+		difference = 360 - difference;
+	}
+
+	return difference;
+}
+
+function isDominantHue(red, green, blue, selectedHue, dominance) {
+	if (selectedHue == "red") {
+		return red - Math.max(green, blue) >= dominance;
+	}
+
+	if (selectedHue == "green") {
+		return green - Math.max(red, blue) >= dominance;
+	}
+
+	if (selectedHue == "blue") {
+		return blue - Math.max(red, green) >= dominance;
+	}
+
+	return false;
+}
+
+function updateCanvasDisplaySize() {
+	var heightValue = 50 * zoomLevel;
+
+	originalCanvas.style.height = heightValue + "vh";
+	modifiedCanvas.style.height = heightValue + "vh";
+
+	originalCanvas.style.width = "auto";
+	modifiedCanvas.style.width = "auto";
+
+	originalCanvas.style.maxWidth = "90vw";
+	modifiedCanvas.style.maxWidth = "90vw";
+}
+</script>
+
+</body>
+</html>

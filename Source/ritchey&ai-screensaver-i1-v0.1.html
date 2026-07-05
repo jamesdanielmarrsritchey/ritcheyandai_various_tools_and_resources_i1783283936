@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falling Squares Screensaver</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: rgb(0, 0, 80);
+    }
+
+    body {
+        position: relative;
+    }
+
+    canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+    }
+</style>
+</head>
+<body>
+<canvas id="screensaverCanvas"></canvas>
+
+<script>
+(function () {
+    const canvas = document.getElementById('screensaverCanvas');
+    const context = canvas.getContext('2d');
+
+    let screenWidth_num = 0;
+    let screenHeight_num = 0;
+
+    let fallingSquares_arr = [];
+    let targetSquareCount_num = 40;
+    let globalSpeedMultiplier_num = 1;
+
+    let lastFrameTime_num = 0;
+    let nextRandomUpdateTime_num = 0;
+    let backgroundPulseStartTime_num = 0;
+
+    const backgroundPulseColours_arr = [
+        { r: 0,   g: 0,   b: 80 },
+        { r: 0,   g: 70,  b: 30 },
+        { r: 110, g: 90,  b: 0 }
+    ];
+
+    function resizeCanvas() {
+        screenWidth_num = window.innerWidth;
+        screenHeight_num = window.innerHeight;
+        canvas.width = screenWidth_num;
+        canvas.height = screenHeight_num;
+    }
+
+    function randomInteger(min_num, max_num) {
+        return Math.floor(Math.random() * (max_num - min_num + 1)) + min_num;
+    }
+
+    function randomFloat(min_num, max_num) {
+        return Math.random() * (max_num - min_num) + min_num;
+    }
+
+    function randomColourString() {
+        const red_num = randomInteger(0, 255);
+        const green_num = randomInteger(0, 255);
+        const blue_num = randomInteger(0, 255);
+        return 'rgb(' + red_num + ', ' + green_num + ', ' + blue_num + ')';
+    }
+
+    function createSquare() {
+        const squareSize_num = randomInteger(16, 128);
+
+        return {
+            size_num: squareSize_num,
+            x_num: randomFloat(0 - squareSize_num, screenWidth_num),
+            y_num: randomFloat(-screenHeight_num, -squareSize_num),
+            speed_num: randomFloat(20, 220) * globalSpeedMultiplier_num,
+            colour_str: randomColourString()
+        };
+    }
+
+    function refillSquaresToTarget() {
+        while (fallingSquares_arr.length < targetSquareCount_num) {
+            fallingSquares_arr.push(createSquare());
+        }
+
+        while (fallingSquares_arr.length > targetSquareCount_num) {
+            fallingSquares_arr.splice(randomInteger(0, fallingSquares_arr.length - 1), 1);
+        }
+    }
+
+    function resetSquare(square_obj) {
+        square_obj.size_num = randomInteger(16, 128);
+        square_obj.x_num = randomFloat(0 - square_obj.size_num, screenWidth_num);
+        square_obj.y_num = randomFloat(-screenHeight_num * 0.5, -square_obj.size_num);
+        square_obj.speed_num = randomFloat(20, 220) * globalSpeedMultiplier_num;
+        square_obj.colour_str = randomColourString();
+    }
+
+    function scheduleNextRandomUpdate(currentTime_num) {
+        const randomDelaySeconds_num = randomFloat(10, 60);
+        nextRandomUpdateTime_num = currentTime_num + (randomDelaySeconds_num * 1000);
+    }
+
+    function applyRandomSceneChange() {
+        targetSquareCount_num = randomInteger(10, 140);
+        globalSpeedMultiplier_num = randomFloat(0.4, 2.8);
+
+        for (let squareIndex_num = 0; squareIndex_num < fallingSquares_arr.length; squareIndex_num++) {
+            fallingSquares_arr[squareIndex_num].speed_num = randomFloat(20, 220) * globalSpeedMultiplier_num;
+        }
+
+        refillSquaresToTarget();
+    }
+
+    function interpolateColour(colourA_obj, colourB_obj, fraction_num) {
+        return {
+            r: colourA_obj.r + (colourB_obj.r - colourA_obj.r) * fraction_num,
+            g: colourA_obj.g + (colourB_obj.g - colourA_obj.g) * fraction_num,
+            b: colourA_obj.b + (colourB_obj.b - colourA_obj.b) * fraction_num
+        };
+    }
+
+    function getPulsingBackgroundColour(currentTime_num) {
+        const pulseDuration_num = 12000;
+        const totalStages_num = backgroundPulseColours_arr.length;
+        const cycleDuration_num = pulseDuration_num * totalStages_num;
+
+        const elapsed_num = currentTime_num - backgroundPulseStartTime_num;
+
+        const cyclePosition_num =
+            ((elapsed_num % cycleDuration_num) + cycleDuration_num) % cycleDuration_num;
+
+        const stageIndex_num = Math.floor(cyclePosition_num / pulseDuration_num);
+        const nextStageIndex_num = (stageIndex_num + 1) % totalStages_num;
+
+        let stageProgress_num = (cyclePosition_num % pulseDuration_num) / pulseDuration_num;
+        stageProgress_num = (1 - Math.cos(stageProgress_num * Math.PI)) / 2;
+
+        return interpolateColour(
+            backgroundPulseColours_arr[stageIndex_num],
+            backgroundPulseColours_arr[nextStageIndex_num],
+            stageProgress_num
+        );
+    }
+
+    function drawBackground(currentTime_num) {
+        const backgroundColour_obj = getPulsingBackgroundColour(currentTime_num);
+        context.fillStyle = 'rgb('
+            + Math.round(backgroundColour_obj.r) + ', '
+            + Math.round(backgroundColour_obj.g) + ', '
+            + Math.round(backgroundColour_obj.b) + ')';
+        context.fillRect(0, 0, screenWidth_num, screenHeight_num);
+    }
+
+    function updateSquares(deltaSeconds_num) {
+        for (let squareIndex_num = 0; squareIndex_num < fallingSquares_arr.length; squareIndex_num++) {
+            const square_obj = fallingSquares_arr[squareIndex_num];
+            square_obj.y_num += square_obj.speed_num * deltaSeconds_num;
+
+            if (square_obj.y_num > screenHeight_num + square_obj.size_num) {
+                resetSquare(square_obj);
+            }
+        }
+    }
+
+    function drawSquares() {
+        for (let squareIndex_num = 0; squareIndex_num < fallingSquares_arr.length; squareIndex_num++) {
+            const square_obj = fallingSquares_arr[squareIndex_num];
+            context.fillStyle = square_obj.colour_str;
+            context.fillRect(
+                square_obj.x_num,
+                square_obj.y_num,
+                square_obj.size_num,
+                square_obj.size_num
+            );
+        }
+    }
+
+    function animationLoop(currentTime_num) {
+        if (!backgroundPulseStartTime_num) {
+            backgroundPulseStartTime_num = currentTime_num;
+        }
+
+        if (!lastFrameTime_num) {
+            lastFrameTime_num = currentTime_num;
+        }
+
+        const deltaSeconds_num = (currentTime_num - lastFrameTime_num) / 1000;
+        lastFrameTime_num = currentTime_num;
+
+        if (currentTime_num >= nextRandomUpdateTime_num) {
+            applyRandomSceneChange();
+            scheduleNextRandomUpdate(currentTime_num);
+        }
+
+        drawBackground(currentTime_num);
+        updateSquares(deltaSeconds_num);
+        drawSquares();
+
+        window.requestAnimationFrame(animationLoop);
+    }
+
+    function initializeScreensaver() {
+        resizeCanvas();
+
+        targetSquareCount_num = randomInteger(10, 140);
+        globalSpeedMultiplier_num = randomFloat(0.4, 2.8);
+
+        refillSquaresToTarget();
+        window.requestAnimationFrame(animationLoop);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    initializeScreensaver();
+})();
+</script>
+</body>
+</html>

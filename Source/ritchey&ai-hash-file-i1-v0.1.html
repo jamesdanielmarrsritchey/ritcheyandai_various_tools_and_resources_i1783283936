@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Hash Generator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        color: #222;
+        margin: 0;
+        padding: 24px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+        margin-top: 0;
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+        max-width: 100%;
+    }
+
+    button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #1f6feb;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    button:disabled {
+        background: #999;
+        cursor: not-allowed;
+    }
+
+    .status {
+        margin: 12px 0 20px;
+        padding: 10px 12px;
+        background: #eef4ff;
+        border-radius: 8px;
+        min-height: 20px;
+    }
+
+    .hash-block {
+        margin-bottom: 18px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 14px;
+        background: #fafafa;
+    }
+
+    .hash-title {
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .hash-value {
+        width: 100%;
+        min-height: 72px;
+        resize: vertical;
+        font-family: monospace;
+        font-size: 13px;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+
+    .hash-actions {
+        margin-top: 8px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .note {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #444;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>File Hash Generator</h1>
+
+    <div class="controls">
+        <input type="file" id="fileInput">
+        <button id="hashButton">Generate Hashes</button>
+        <button id="clearButton" type="button">Clear</button>
+    </div>
+
+    <div class="status" id="statusBox">Select a file, then click Generate Hashes.</div>
+
+    <div class="hash-block">
+        <div class="hash-title">SHA-256</div>
+        <textarea class="hash-value" id="sha256Output" readonly></textarea>
+        <div class="hash-actions">
+            <button type="button" data-copy-target="sha256Output">Copy SHA-256</button>
+        </div>
+    </div>
+
+    <div class="hash-block">
+        <div class="hash-title">SHA-512</div>
+        <textarea class="hash-value" id="sha512Output" readonly></textarea>
+        <div class="hash-actions">
+            <button type="button" data-copy-target="sha512Output">Copy SHA-512</button>
+        </div>
+    </div>
+
+    <div class="hash-block">
+        <div class="hash-title">MD5</div>
+        <textarea class="hash-value" id="md5Output" readonly></textarea>
+        <div class="hash-actions">
+            <button type="button" data-copy-target="md5Output">Copy MD5</button>
+        </div>
+    </div>
+
+    <div class="hash-block">
+        <div class="hash-title">SHA-1</div>
+        <textarea class="hash-value" id="sha1Output" readonly></textarea>
+        <div class="hash-actions">
+            <button type="button" data-copy-target="sha1Output">Copy SHA-1</button>
+        </div>
+    </div>
+
+    <div class="note">
+        SHA-256, SHA-512, and SHA-1 use the browser Web Crypto API. MD5 is included as a pure JavaScript implementation.
+    </div>
+</div>
+
+<script>
+function setStatus(value) {
+    document.getElementById("statusBox").textContent = value;
+}
+
+function arrayBufferToHex(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    let hex = "";
+    for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, "0");
+    }
+    return hex;
+}
+
+async function digestWithSubtle(algorithmName, arrayBuffer) {
+    const digestBuffer = await crypto.subtle.digest(algorithmName, arrayBuffer);
+    return arrayBufferToHex(digestBuffer);
+}
+
+function leftRotate32(value, amount) {
+    return ((value << amount) | (value >>> (32 - amount))) >>> 0;
+}
+
+function md5ArrayBuffer(arrayBuffer) {
+    const inputBytes = new Uint8Array(arrayBuffer);
+    const originalLength = inputBytes.length;
+    const bitLengthLow = (originalLength * 8) >>> 0;
+    const bitLengthHigh = Math.floor((originalLength * 8) / 0x100000000) >>> 0;
+
+    const paddingLength = ((56 - ((originalLength + 1) % 64)) + 64) % 64;
+    const totalLength = originalLength + 1 + paddingLength + 8;
+
+    const padded = new Uint8Array(totalLength);
+    padded.set(inputBytes, 0);
+    padded[originalLength] = 0x80;
+
+    padded[totalLength - 8] = bitLengthLow & 0xff;
+    padded[totalLength - 7] = (bitLengthLow >>> 8) & 0xff;
+    padded[totalLength - 6] = (bitLengthLow >>> 16) & 0xff;
+    padded[totalLength - 5] = (bitLengthLow >>> 24) & 0xff;
+    padded[totalLength - 4] = bitLengthHigh & 0xff;
+    padded[totalLength - 3] = (bitLengthHigh >>> 8) & 0xff;
+    padded[totalLength - 2] = (bitLengthHigh >>> 16) & 0xff;
+    padded[totalLength - 1] = (bitLengthHigh >>> 24) & 0xff;
+
+    let a0 = 0x67452301;
+    let b0 = 0xefcdab89;
+    let c0 = 0x98badcfe;
+    let d0 = 0x10325476;
+
+    const s = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+    ];
+
+    const k = new Uint32Array(64);
+    for (let i = 0; i < 64; i++) {
+        k[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+    }
+
+    for (let offset = 0; offset < totalLength; offset += 64) {
+        const m = new Uint32Array(16);
+
+        for (let i = 0; i < 16; i++) {
+            const index = offset + (i * 4);
+            m[i] =
+                (padded[index]) |
+                (padded[index + 1] << 8) |
+                (padded[index + 2] << 16) |
+                (padded[index + 3] << 24);
+        }
+
+        let a = a0;
+        let b = b0;
+        let c = c0;
+        let d = d0;
+
+        for (let i = 0; i < 64; i++) {
+            let f;
+            let g;
+
+            if (i < 16) {
+                f = (b & c) | ((~b) & d);
+                g = i;
+            } else if (i < 32) {
+                f = (d & b) | ((~d) & c);
+                g = (5 * i + 1) % 16;
+            } else if (i < 48) {
+                f = b ^ c ^ d;
+                g = (3 * i + 5) % 16;
+            } else {
+                f = c ^ (b | (~d));
+                g = (7 * i) % 16;
+            }
+
+            const temp = d;
+            d = c;
+            c = b;
+
+            const sum = (a + f + k[i] + m[g]) >>> 0;
+            b = (b + leftRotate32(sum, s[i])) >>> 0;
+
+            a = temp;
+        }
+
+        a0 = (a0 + a) >>> 0;
+        b0 = (b0 + b) >>> 0;
+        c0 = (c0 + c) >>> 0;
+        d0 = (d0 + d) >>> 0;
+    }
+
+    function wordToHexLE(word) {
+        return (
+            (word & 0xff).toString(16).padStart(2, "0") +
+            ((word >>> 8) & 0xff).toString(16).padStart(2, "0") +
+            ((word >>> 16) & 0xff).toString(16).padStart(2, "0") +
+            ((word >>> 24) & 0xff).toString(16).padStart(2, "0")
+        );
+    }
+
+    return (
+        wordToHexLE(a0) +
+        wordToHexLE(b0) +
+        wordToHexLE(c0) +
+        wordToHexLE(d0)
+    );
+}
+
+async function generateHashes() {
+    const fileInput = document.getElementById("fileInput");
+    const file = fileInput.files[0];
+
+    if (!file) {
+        setStatus("Please select a file first.");
+        return;
+    }
+
+    const hashButton = document.getElementById("hashButton");
+    hashButton.disabled = true;
+
+    document.getElementById("sha256Output").value = "";
+    document.getElementById("sha512Output").value = "";
+    document.getElementById("md5Output").value = "";
+    document.getElementById("sha1Output").value = "";
+
+    try {
+        setStatus("Reading file...");
+        const arrayBuffer = await file.arrayBuffer();
+
+        setStatus("Generating SHA-256...");
+        const sha256 = await digestWithSubtle("SHA-256", arrayBuffer);
+        document.getElementById("sha256Output").value = sha256;
+
+        setStatus("Generating SHA-512...");
+        const sha512 = await digestWithSubtle("SHA-512", arrayBuffer);
+        document.getElementById("sha512Output").value = sha512;
+
+        setStatus("Generating MD5...");
+        const md5 = md5ArrayBuffer(arrayBuffer);
+        document.getElementById("md5Output").value = md5;
+
+        setStatus("Generating SHA-1...");
+        const sha1 = await digestWithSubtle("SHA-1", arrayBuffer);
+        document.getElementById("sha1Output").value = sha1;
+
+        setStatus("Done.");
+    } catch (error) {
+        console.error(error);
+        setStatus("An error occurred while hashing the file.");
+    } finally {
+        hashButton.disabled = false;
+    }
+}
+
+function clearOutputs() {
+    document.getElementById("fileInput").value = "";
+    document.getElementById("sha256Output").value = "";
+    document.getElementById("sha512Output").value = "";
+    document.getElementById("md5Output").value = "";
+    document.getElementById("sha1Output").value = "";
+    setStatus("Select a file, then click Generate Hashes.");
+}
+
+async function copyOutput(targetId) {
+    const value = document.getElementById(targetId).value;
+    if (!value) {
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(value);
+        setStatus("Copied to clipboard.");
+    } catch (error) {
+        setStatus("Could not copy to clipboard.");
+    }
+}
+
+document.getElementById("hashButton").addEventListener("click", generateHashes);
+document.getElementById("clearButton").addEventListener("click", clearOutputs);
+
+document.querySelectorAll("[data-copy-target]").forEach(function(button) {
+    button.addEventListener("click", function() {
+        copyOutput(button.getAttribute("data-copy-target"));
+    });
+});
+</script>
+</body>
+</html>

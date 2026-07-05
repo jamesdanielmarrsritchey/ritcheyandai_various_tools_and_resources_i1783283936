@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Program Certificate</title>
+
+<style>
+	* {
+		box-sizing: border-box;
+	}
+
+	html,
+	body {
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		background: white;
+	}
+
+	body {
+		font-family: Georgia, "Times New Roman", serif;
+	}
+
+	.certificate_page {
+		position: relative;
+		width: 100vw;
+		height: 100vh;
+		overflow: hidden;
+		background-color: white;
+		background-image: url("background.jpg");
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.certificate_outer {
+		position: relative;
+		width: calc(100vw - 0.5in);
+		height: calc(100vh - 0.5in);
+		margin: 0.25in;
+		overflow: hidden;
+		background: transparent;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.certificate_frame {
+		position: absolute;
+		inset: 0;
+		border: 10px double #222;
+		pointer-events: none;
+	}
+
+	.certificate_inner {
+		position: relative;
+		z-index: 2;
+		width: 90%;
+		text-align: center;
+	}
+
+	.certificate_title {
+		font-size: 46px;
+		margin-bottom: 24px;
+		letter-spacing: 2px;
+		text-transform: uppercase;
+	}
+
+	.certificate_text {
+		font-size: 22px;
+		margin: 14px 0;
+	}
+
+	.certificate_line {
+		font-size: 22px;
+		margin: 10px 0;
+	}
+
+	.editable_field {
+		min-height: 1.2em;
+		padding: 0;
+		display: inline;
+		outline: none;
+		border-bottom: 1px solid transparent;
+	}
+
+	.editable_field:focus {
+		border-bottom: 1px dashed #444;
+		background: rgba(255, 255, 255, 0.45);
+	}
+
+	.student_name {
+		font-size: 40px;
+		font-weight: bold;
+		margin: 18px 0;
+		display: inline-block;
+	}
+
+	.certificate_name {
+		font-size: 30px;
+		font-weight: bold;
+		margin: 18px 0 6px 0;
+		display: inline-block;
+	}
+
+	.program_type {
+		font-size: 20px;
+		margin: 0 0 18px 0;
+		display: inline-block;
+	}
+
+	.signature_area {
+		margin-top: 26px;
+		display: flex;
+		justify-content: center;
+		align-items: flex-end;
+		gap: 28px;
+		font-size: 18px;
+	}
+
+	.signatory_name {
+		min-width: 180px;
+		text-align: center;
+	}
+
+	.signature_canvas {
+		width: 260px;
+		height: 60px;
+		border-bottom: 1px solid #222;
+		touch-action: none;
+		cursor: crosshair;
+	}
+
+	.certificate_id {
+		font-size: 13px;
+		margin-top: 24px;
+		word-break: break-all;
+		font-family: Arial, sans-serif;
+	}
+
+	.logo_box {
+		position: absolute;
+		left: 35px;
+		bottom: 35px;
+		z-index: 3;
+		background: transparent;
+		cursor: move;
+		user-select: none;
+	}
+
+	.logo_box img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: none;
+		max-height: none;
+		pointer-events: none;
+	}
+
+	@media print {
+		@page {
+			size: letter landscape;
+			margin: 0;
+		}
+
+		html,
+		body {
+			width: 11in;
+			height: 8.5in;
+			overflow: hidden;
+		}
+
+		.certificate_page {
+			width: 11in;
+			height: 8.5in;
+		}
+
+		.certificate_outer {
+			width: 10.5in;
+			height: 8in;
+			margin: 0.25in;
+		}
+	}
+</style>
+</head>
+
+<body>
+
+<div class="certificate_page" id="certificate_page">
+
+	<div class="certificate_outer" id="certificate_outer">
+
+		<div class="certificate_frame"></div>
+
+		<div class="certificate_inner">
+
+			<div class="certificate_title" contenteditable="true">
+				Certificate of Completion
+			</div>
+
+			<div class="certificate_text">This confirms that</div>
+
+			<div class="editable_field student_name" contenteditable="true">
+				Student Name
+			</div>
+
+			<div class="certificate_text">has successfully completed the</div>
+
+			<div class="editable_field certificate_name" contenteditable="true" id="certificate_name">
+				Certificate Name
+			</div>
+
+			<div class="editable_field program_type" contenteditable="true">
+				program
+			</div>
+
+			<div class="certificate_line">
+				at&nbsp;<span class="editable_field" contenteditable="true">School Name</span>
+			</div>
+
+			<div class="certificate_line">
+				Awarded on&nbsp;<span class="editable_field" contenteditable="true">Date Awarded</span>
+			</div>
+
+			<div class="certificate_line">
+				Contact Hours:&nbsp;<span class="editable_field" contenteditable="true">0</span>
+			</div>
+
+			<div class="certificate_line">
+				CEUs:&nbsp;<span class="editable_field" contenteditable="true">0.0</span>
+			</div>
+
+			<div class="signature_area">
+				<div class="editable_field signatory_name" contenteditable="true">
+					Signatory Name
+				</div>
+
+				<canvas class="signature_canvas" id="signature_canvas" width="260" height="60"></canvas>
+			</div>
+
+			<div class="certificate_id">
+				Certificate ID: <span id="certificate_id"></span>
+			</div>
+
+		</div>
+
+		<div class="logo_box" id="logo_box">
+			<img src="logo.jpg" alt="">
+		</div>
+
+	</div>
+
+</div>
+
+<script>
+	var certificate_timestamp = Date.now().toString();
+
+	async function certificate_generate_sha256_v0_1(input_text) {
+		var encoder = new TextEncoder();
+		var data = encoder.encode(input_text);
+		var hash_buffer = await crypto.subtle.digest("SHA-256", data);
+		var hash_array = Array.from(new Uint8Array(hash_buffer));
+		var hash_hex = hash_array.map(function(byte_value) {
+			return byte_value.toString(16).padStart(2, "0");
+		}).join("");
+
+		return hash_hex;
+	}
+
+	async function certificate_update_id_v0_1() {
+		var certificate_name_element = document.getElementById("certificate_name");
+		var certificate_id_element = document.getElementById("certificate_id");
+
+		var certificate_name = certificate_name_element.innerText.trim();
+		var certificate_id = await certificate_generate_sha256_v0_1(certificate_timestamp + "|" + certificate_name);
+
+		certificate_id_element.innerText = certificate_id;
+	}
+
+	function certificate_make_logo_draggable_v0_1() {
+		var logo_box = document.getElementById("logo_box");
+		var certificate_outer = document.getElementById("certificate_outer");
+
+		var dragging = false;
+		var offset_x = 0;
+		var offset_y = 0;
+
+		logo_box.addEventListener("mousedown", function(event) {
+			dragging = true;
+
+			var logo_rect = logo_box.getBoundingClientRect();
+
+			offset_x = event.clientX - logo_rect.left;
+			offset_y = event.clientY - logo_rect.top;
+
+			event.preventDefault();
+		});
+
+		document.addEventListener("mousemove", function(event) {
+			if (dragging == true) {
+				var outer_rect = certificate_outer.getBoundingClientRect();
+
+				var new_left = event.clientX - outer_rect.left - offset_x;
+				var new_top = event.clientY - outer_rect.top - offset_y;
+
+				logo_box.style.left = new_left + "px";
+				logo_box.style.top = new_top + "px";
+				logo_box.style.bottom = "auto";
+			}
+		});
+
+		document.addEventListener("mouseup", function() {
+			dragging = false;
+		});
+	}
+
+	function certificate_setup_signature_canvas_v0_1() {
+		var canvas = document.getElementById("signature_canvas");
+		var context = canvas.getContext("2d");
+
+		var drawing = false;
+
+		context.lineWidth = 2;
+		context.lineCap = "round";
+		context.lineJoin = "round";
+
+		function get_position(event) {
+			var rect = canvas.getBoundingClientRect();
+
+			return {
+				x: event.clientX - rect.left,
+				y: event.clientY - rect.top
+			};
+		}
+
+		canvas.addEventListener("pointerdown", function(event) {
+			drawing = true;
+
+			var position = get_position(event);
+
+			context.beginPath();
+			context.moveTo(position.x, position.y);
+
+			event.preventDefault();
+		});
+
+		canvas.addEventListener("pointermove", function(event) {
+			if (drawing == true) {
+				var position = get_position(event);
+
+				context.lineTo(position.x, position.y);
+				context.stroke();
+
+				event.preventDefault();
+			}
+		});
+
+		canvas.addEventListener("pointerup", function() {
+			drawing = false;
+		});
+
+		canvas.addEventListener("pointerleave", function() {
+			drawing = false;
+		});
+	}
+
+	document.addEventListener("keydown", function(event) {
+		if (event.key == "Enter" && event.target.isContentEditable == true) {
+			event.preventDefault();
+			event.target.blur();
+		}
+	});
+
+	document.getElementById("certificate_name").addEventListener("input", function() {
+		certificate_update_id_v0_1();
+	});
+
+	certificate_update_id_v0_1();
+	certificate_make_logo_draggable_v0_1();
+	certificate_setup_signature_canvas_v0_1();
+</script>
+
+</body>
+</html>
