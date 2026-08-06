@@ -1,0 +1,23 @@
+{
+  "name": "Learning Effectively",
+  "description": "A practical introduction to active learning, retrieval practice, spaced review, focused sessions, and checking understanding.",
+  "readingMaterial": [
+    {"type":"heading","level":2,"text":"Turn Reading into Active Learning"},
+    {"type":"paragraph","text":"Active learning requires doing something with information. Explain a concept in your own words, compare ideas, solve a problem, or answer a question without looking at the source."},
+    {"type":"image","src":"assets/study-cycle.svg","alt":"A study cycle showing learn, recall, check, and review.","caption":"A simple active-study cycle."},
+    {"type":"heading","level":2,"text":"Use Retrieval Practice"},
+    {"type":"paragraph","text":"Retrieval practice means trying to recall information before checking the answer. It reveals what is remembered and what still needs work."},
+    {"type":"list","ordered":true,"items":["Study a manageable section.","Hide the source material.","Recall the important ideas.","Check the source and correct mistakes."]},
+    {"type":"heading","level":2,"text":"Space Reviews Over Time"},
+    {"type":"paragraph","text":"Several shorter reviews separated over time are usually more useful than one long session. Spacing creates repeated opportunities to strengthen memory and notice forgotten material."},
+    {"type":"heading","level":2,"text":"Keep Sessions Focused"},
+    {"type":"paragraph","text":"Set a specific objective for each study session, remove avoidable distractions, and pause when attention becomes too weak for useful work. A focused short session can be more productive than a long unfocused one."},
+    {"type":"quote","text":"A useful study session includes both learning new material and checking what can be recalled."}
+  ],
+  "quiz": [
+    {"question":"Which activity is active learning?","answers":["Explaining an idea in your own words","Leaving notes open without using them","Highlighting every line","Reading while distracted"],"correctAnswer":0},
+    {"question":"What happens during retrieval practice?","answers":["The answer is copied first","Information is recalled before checking","The topic is studied only once","Mistakes are ignored"],"correctAnswer":1},
+    {"question":"Which review pattern is recommended?","answers":["One very long review","Several shorter reviews over time","Review only after forgetting everything","Never revisit the topic"],"correctAnswer":1},
+    {"question":"What should a focused session have?","answers":["No objective","Many avoidable distractions","A specific objective","Only passive reading"],"correctAnswer":2}
+  ]
+}

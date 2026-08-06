@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ritchey&AI Browser Version Changer i1783700073</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>Ritchey&AI Browser Version Changer i1783700073</h1>
+
+    <section class="tab-panel">
+      <div class="label">Current tab</div>
+      <div id="current-host" class="host">Loading...</div>
+    </section>
+
+    <label class="toggle-row" for="enabled">
+      <input id="enabled" type="checkbox">
+      <span>Enabled for this tab</span>
+    </label>
+
+    <label for="version">Reported Firefox version</label>
+    <input id="version" type="text" inputmode="decimal" value="115.0" placeholder="115.0" autocomplete="off">
+
+    <button id="apply" type="button">Apply and Reload</button>
+    <button id="open-options" class="secondary" type="button">Extension Settings</button>
+
+    <p id="status" class="status" aria-live="polite"></p>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

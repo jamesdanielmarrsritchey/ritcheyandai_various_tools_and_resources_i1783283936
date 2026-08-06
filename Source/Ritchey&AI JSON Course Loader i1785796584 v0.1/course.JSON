@@ -1,0 +1,134 @@
+{
+  "name": "Using Ritchey&AI JSON Course Loader",
+  "description": "Learn how to open the course loader, create or activate compatible JSON courses, add images, complete quizzes, and use the site offline or online.",
+  "readingMaterial": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "What the Course Loader Does"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ritchey&AI JSON Course Loader is a static website that turns one compatible course.JSON file into a small self-paced course. The active file provides the course name, description, reading material, and quiz. The website supplies the layout, navigation, theme controls, grading, and completion page."
+    },
+    {
+      "type": "paragraph",
+      "text": "The course sequence begins on index.html, continues to reading-material.html and quiz.html, and ends on end.html after the learner earns at least 50 percent on the quiz. The about.html page explains the loader and displays the description of the active course."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Choosing the Active Course"
+    },
+    {
+      "type": "paragraph",
+      "text": "The active course file must be named course.JSON and saved in the same main folder as index.html. Only that root course.JSON file is loaded automatically. Courses that are not currently active can be stored in the courses folder under descriptive filenames."
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Choose a JSON course from the courses folder or create a new compatible course.",
+        "Copy the selected file into the main website folder.",
+        "Rename the copied file to course.JSON, replacing the previous active course if necessary.",
+        "Open index.html or reload the website to begin the newly selected course."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Creating Courses with AI"
+    },
+    {
+      "type": "paragraph",
+      "text": "The file CREATE-A-COURSE.md contains a reusable prompt for generating compatible course material with an AI system. At the bottom of that prompt, enter the desired course name, course topic, and whether attached files should be used. The AI response should be valid JSON only, without a Markdown code fence or extra explanation."
+    },
+    {
+      "type": "paragraph",
+      "text": "After receiving the generated JSON, save it as course.JSON in the main website folder. A copy can also be saved in the courses folder under a descriptive name so it can be activated again later."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Using Images"
+    },
+    {
+      "type": "paragraph",
+      "text": "Images are stored as separate files in the assets folder rather than inside the JSON. Image blocks in course.JSON should use relative paths such as assets/example.jpg. Relative paths allow the same files to work when the website is opened locally or published inside a web directory."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Opening the Course Offline or Online"
+    },
+    {
+      "type": "paragraph",
+      "text": "When the website is published to a normal web server, course.JSON loads automatically. The same is true when a small local web server is used. For example, from the website folder, Python 3 can run a server with the command python3 -m http.server 8000, after which the site can be opened at http://localhost:8000/."
+    },
+    {
+      "type": "paragraph",
+      "text": "Some browsers block JavaScript from automatically reading neighbouring files when index.html is opened directly with a file address. In that case, the website displays a file selector. Select course.JSON once and the other course pages can use the selected data in that browser."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Completing a Course"
+    },
+    {
+      "type": "paragraph",
+      "text": "The quiz grade updates immediately whenever an answer is selected or changed. The completion button appears when at least half of the total questions are answered correctly. Answers can be revised until the required score is reached."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which file is loaded as the active course?",
+      "answers": [
+        "Any JSON file in the courses folder",
+        "The root file named course.JSON",
+        "The Markdown instruction file",
+        "The first image in assets"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "question": "Where should inactive course files be stored?",
+      "answers": [
+        "In the css folder",
+        "Inside index.html",
+        "In the courses folder",
+        "In the browser cache only"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "question": "How should an image path normally be written in course.JSON?",
+      "answers": [
+        "assets/example.jpg",
+        "/example.jpg only",
+        "C:\\images\\example.jpg",
+        "The image must be embedded in JSON"
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "question": "What can be done if direct offline opening blocks automatic JSON loading?",
+      "answers": [
+        "Delete the quiz",
+        "Select course.JSON using the displayed file selector",
+        "Move all JavaScript into index.html",
+        "Rename course.JSON as course.txt"
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "question": "What score unlocks the completion page?",
+      "answers": [
+        "25 percent",
+        "40 percent",
+        "50 percent",
+        "100 percent"
+      ],
+      "correctAnswer": 2
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+.article {
+  max-width: 900px;
+  overflow-wrap: anywhere;
+}
+
+.article h2,
+.article h3 {
+  margin-top: 2.2rem;
+  line-height: 1.25;
+}
+
+.article h2 {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.article img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: 14px;
+}
+
+.article figure {
+  margin: 1.75rem 0;
+}
+
+.article figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.article blockquote {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--surface-soft);
+}
+
+.quiz-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.question-card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.question-card legend {
+  padding: 0 0.35rem;
+  font-weight: 750;
+}
+
+.answer-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.65rem;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.answer-option:hover {
+  background: var(--surface);
+}
+
+.answer-option input {
+  margin-top: 0.38rem;
+}
+
+.grade-panel {
+  position: sticky;
+  bottom: 1rem;
+  margin-top: 2rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.grade-panel p {
+  margin: 0;
+  font-weight: 750;
+}
+
+.grade-panel.success p {
+  color: var(--success);
+}
+
+.completion-message {
+  text-align: center;
+}
+
+.completion-message .completion-icon {
+  display: grid;
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 1.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+
+.about-current-course {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--surface-soft);
+}

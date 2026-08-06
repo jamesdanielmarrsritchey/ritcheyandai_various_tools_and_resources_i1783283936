@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ritchey&AI Browser Version Changer i1783700073: Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Ritchey&AI Browser Version Changer i1783700073</h1>
+      <p>Use the toolbar button to configure the reported Firefox version for an individual tab.</p>
+    </header>
+
+    <section>
+      <h2>Global Controls</h2>
+      <p>Disable user-agent modification for every affected tab and reload only those tabs.</p>
+      <button id="restore-all" type="button">Return All Tabs to Firefox's True Version</button>
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>How It Works</h2>
+      <p>Tab settings are temporary. They are removed when a tab closes and are not intended to persist after Firefox exits.</p>
+      <p>This extension changes the HTTP User-Agent header and the JavaScript-visible <code>navigator.userAgent</code> and <code>navigator.appVersion</code> values. It does not recreate the behaviour or capabilities of an older Firefox release.</p>
+    </section>
+  </main>
+
+  <dialog id="confirmation-dialog">
+    <form method="dialog">
+      <h2>Restore all affected tabs?</h2>
+      <p>This will disable user-agent modification and reload every tab where it is currently enabled.</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary">Cancel</button>
+        <button id="confirm-restore" value="confirm">Restore All Tabs</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="options.js"></script>
+</body>
+</html>

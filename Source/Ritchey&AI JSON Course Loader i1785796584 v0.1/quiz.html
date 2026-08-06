@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz | Ritchey&amp;AI JSON Course Loader</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/course.css">
+  <script src="js/theme.js"></script>
+</head>
+<body id="top">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">R&amp;AI</span>
+      <p class="site-title">Ritchey&amp;AI JSON Course Loader</p>
+    </a>
+    <button id="theme-toggle" class="theme-toggle button-secondary" type="button">Use Dark Mode</button>
+  </div>
+</header>
+<main class="page-shell">
+  <section class="card">
+    <h1>Quiz</h1>
+    <p id="course-name" class="page-introduction">Course</p>
+    <p>Select one answer for each question. A score of 50% or higher unlocks the completion page.</p>
+    <p id="page-status" class="status-box error" hidden></p>
+    <div id="offline-loader" class="offline-loader" hidden>
+      <strong>Choose the active course file</strong>
+      <p>Select <code>course.JSON</code> to continue.</p>
+      <input id="course-file-input" type="file" accept=".json,.JSON,application/json">
+    </div>
+    <form id="quiz-form" class="quiz-form"></form>
+    <div id="grade-panel" class="grade-panel">
+      <p id="grade-text">Grade: 0 / 0 (0%)</p>
+      <div class="page-actions">
+        <a id="next-button" class="button" href="end.html" hidden>Complete Course</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="Course pages">
+      <a href="index.html">Course Start</a>
+      <a href="reading-material.html">Reading Material</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="end.html">Completion</a>
+      <a href="about.html">About</a>
+    </nav>
+    <a class="button back-to-top" href="#top" aria-label="Return to the top of the page">↑</a>
+  </div>
+</footer>
+<script src="js/course-data.js"></script>
+<script src="js/shared-ui.js"></script>
+<script src="js/quiz-page.js"></script>
+</body>
+</html>

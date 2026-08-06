@@ -1,0 +1,338 @@
+{
+  "name": "Introduction to Social Media",
+  "description": "A practical introduction to what social media is, how it works, why people use it, and how to participate thoughtfully and safely.",
+  "readingMaterial": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "What Social Media Is"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media is a broad category of digital communication systems that allow people and organizations to create content, publish it, respond to other people, and form ongoing connections. Unlike a traditional printed publication or one-way broadcast, social media usually supports participation by many users. A person may be a reader at one moment, a creator at another moment, and a participant in a discussion later."
+    },
+    {
+      "type": "paragraph",
+      "text": "The word social refers to interaction among people, groups, and organizations. The word media refers to the content and communication methods used to exchange information. Social media therefore combines communication, content, and relationships in a shared digital environment."
+    },
+    {
+      "type": "image",
+      "src": "assets/social-media-network.png",
+      "alt": "A diagram showing a person, a community, an organization, and content connected in a communication network.",
+      "caption": "Social media connects people and organizations through shared content and interaction."
+    },
+    {
+      "type": "quote",
+      "text": "A defining feature of social media is that users can both receive information and contribute to the communication."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Core Features of Social Media"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media systems vary in design, but most include several common features. Users often have an identity or profile, a way to publish content, tools for responding to content, and methods for following or connecting with other users. These features make it possible for communication to continue over time rather than ending after a single message."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "User-created content, such as text, images, audio, video, or links.",
+        "Profiles or accounts that represent people, groups, or organizations.",
+        "Interaction tools, such as replies, reactions, mentions, or sharing.",
+        "Connections among users, such as following, joining, or subscribing.",
+        "Feeds, collections, or other systems that organize available content.",
+        "Community rules and moderation processes that guide acceptable participation."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Not every social media system uses all of these features in the same way. Some emphasize public discussion, while others focus on smaller groups or private communication. Some are mainly visual, while others place greater emphasis on written discussion, audio, or live communication. The common idea is that users participate in producing and circulating content."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "How Content Moves"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media content often follows a simple cycle. A user creates something, publishes it, receives interaction from an audience, and then reflects on the result. The result may influence later content. This cycle can happen quickly, but thoughtful participation benefits from pausing before publishing and reviewing what happened afterward."
+    },
+    {
+      "type": "image",
+      "src": "assets/content-cycle.png",
+      "alt": "A four-step diagram showing creation, publication, interaction, and reflection.",
+      "caption": "A basic cycle for creating and evaluating social media content."
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Create: Prepare a message, image, recording, or other item.",
+        "Publish: Make the content available to an intended audience.",
+        "Interact: Audience members may view, respond to, discuss, or redistribute the content.",
+        "Reflect: Consider the outcome, accuracy, tone, privacy effects, and possible next steps."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Redistribution is especially important. When a person shares content, it may reach people who were not part of the original audience. This can help useful information travel, but it can also spread mistakes, private information, or harmful claims. A responsible user considers both the immediate audience and the possible wider audience."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Why People Use Social Media"
+    },
+    {
+      "type": "paragraph",
+      "text": "People use social media for many purposes. They may communicate with friends and family, learn about a subject, follow public events, join a community, share creative work, promote an organization, provide customer support, or collaborate with others. A single account may serve several purposes, so users should think about which audience they are addressing in each situation."
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media can reduce the distance between creators and audiences. A learner can ask a question, an organization can receive public feedback, and a community can coordinate activities. These benefits depend on participation, but participation also creates responsibilities. Users need to consider accuracy, respect, privacy, and the effects of their communication."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Public, Private, and Limited Audiences"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media communication can be public, private, or limited to a selected group. Public content may be visible to anyone. Private content is intended for particular recipients. Limited content may be available only to approved followers, group members, classmates, coworkers, or another defined audience."
+    },
+    {
+      "type": "paragraph",
+      "text": "Audience controls can reduce exposure, but they do not guarantee secrecy. Recipients may copy, save, describe, or redistribute content. Technical errors and account compromises can also expose information. For this reason, users should avoid publishing information that could cause serious harm if it reached an unintended audience."
+    },
+    {
+      "type": "quote",
+      "text": "Privacy settings can limit access, but they cannot guarantee that shared content will remain private."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Digital Footprints and Persistence"
+    },
+    {
+      "type": "paragraph",
+      "text": "A digital footprint is the record created by online activity. It can include published content, responses, shared items, profile details, and information collected by a service. Some parts of a digital footprint are visible to other users, while other parts are stored behind the scenes."
+    },
+    {
+      "type": "paragraph",
+      "text": "Deleting a post may remove it from ordinary view, but copies may still exist in screenshots, archives, backups, messages, or other users' devices. This persistence means that a momentary decision can have long-term effects. Before publishing, it is useful to ask whether the content is accurate, necessary, respectful, and appropriate for the intended audience."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Information Quality and Misinformation"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media can distribute information rapidly, but speed does not guarantee accuracy. Misinformation is false or misleading information shared without necessarily intending to deceive. Disinformation is false or misleading information shared deliberately to influence or deceive. In both cases, users can reduce harm by checking claims before redistributing them."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Identify the original source rather than relying only on a repost or summary.",
+        "Check whether the author or organization has relevant knowledge and a record of reliability.",
+        "Look for supporting evidence and compare the claim with other credible sources.",
+        "Check the date because old information may no longer describe the current situation.",
+        "Be cautious when a message creates strong emotion or pressure to share immediately.",
+        "Distinguish factual reporting from opinion, humour, advertising, and speculation."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A responsible user does not need to investigate every casual statement in depth. However, claims about health, safety, money, public events, or another person's reputation deserve greater care because inaccurate sharing can cause significant harm."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Algorithms and Content Selection"
+    },
+    {
+      "type": "paragraph",
+      "text": "Many social media systems use automated ranking methods, often called algorithms, to decide which content appears prominently. These systems may consider factors such as recent activity, previous interactions, popularity, relationships, or predicted interest. As a result, two people may receive different selections of content even when they use the same service."
+    },
+    {
+      "type": "paragraph",
+      "text": "Algorithmic selection can make a large amount of content easier to navigate, but it can also narrow what a person sees. Repeated exposure to similar ideas may create the impression that a viewpoint is more universal than it really is. Users can broaden their perspective by seeking varied credible sources, reviewing account and feed controls, and intentionally exploring information outside their usual patterns."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Respectful Participation and Community Rules"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media communication lacks many face-to-face signals, such as tone of voice, body language, and immediate opportunities for clarification. A brief message can therefore sound harsher or more certain than intended. Clear wording, patience, and respectful disagreement help reduce misunderstanding."
+    },
+    {
+      "type": "paragraph",
+      "text": "Most communities establish rules about harassment, threats, spam, impersonation, graphic content, discrimination, or other harmful behaviour. Moderation is the process of applying those rules. Moderation may be performed by people, automated systems, or both. Users can support healthy communities by following the rules, reporting serious violations accurately, and avoiding retaliatory behaviour."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Personal Safety and Account Security"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media safety includes both personal judgment and account security. Users should limit unnecessary personal information, review audience settings, and be cautious about messages that request passwords, money, verification codes, or urgent action. Fraudulent messages often use fear, excitement, or time pressure to discourage careful thought."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Use a strong, unique password for the account.",
+        "Enable multi-factor authentication when available.",
+        "Keep recovery information current and protected.",
+        "Review active sessions and connected applications periodically.",
+        "Do not share passwords or one-time security codes.",
+        "Verify unusual requests through a separate trusted method."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Blocking, muting, reporting, and leaving a conversation are legitimate safety tools. A user is not required to continue an interaction that becomes abusive, manipulative, or threatening. Serious threats, stalking, exploitation, or immediate danger may require help from a trusted person, an organization, or local authorities."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "A Thoughtful Posting Process"
+    },
+    {
+      "type": "paragraph",
+      "text": "A simple posting process can improve quality and reduce avoidable harm. First, identify the purpose of the content. Second, consider the intended and possible wider audiences. Third, verify factual claims and confirm that you have permission to share other people's information or images. Fourth, review tone, clarity, privacy, and accessibility. Finally, publish only when the likely benefits outweigh the risks."
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Purpose: What should this content accomplish?",
+        "Audience: Who may see it now or after redistribution?",
+        "Accuracy: Are the factual claims supported and current?",
+        "Permission: Do you have the right to share the material?",
+        "Impact: Could the content unfairly harm, embarrass, or endanger someone?",
+        "Clarity: Is the meaning understandable without missing context?"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Conclusion"
+    },
+    {
+      "type": "paragraph",
+      "text": "Social media is a participatory form of digital communication built around content, interaction, and connections among users. It can support learning, creativity, relationships, community activity, and organizational communication. It can also spread inaccurate information, expose private details, encourage conflict, and create lasting digital footprints."
+    },
+    {
+      "type": "paragraph",
+      "text": "Effective participation depends on understanding audiences, checking information, protecting accounts, respecting community rules, and pausing before publishing. The most useful approach is neither uncritical enthusiasm nor complete fear. It is informed, purposeful, and responsible participation."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which feature most clearly distinguishes social media from traditional one-way broadcasting?",
+      "answers": [
+        "It always uses video.",
+        "Users can both receive information and contribute content or responses.",
+        "It is available only to organizations.",
+        "All communication is private."
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "question": "What is a digital footprint?",
+      "answers": [
+        "A record created by a person's online activity.",
+        "A tool used only to delete messages.",
+        "A type of password.",
+        "A printed copy of a profile."
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "question": "Why should users consider a possible wider audience before publishing?",
+      "answers": [
+        "All content automatically becomes advertising.",
+        "Audience settings prevent anyone from copying content.",
+        "Shared content may be redistributed beyond the original audience.",
+        "Only public organizations can redistribute content."
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "question": "What is misinformation?",
+      "answers": [
+        "Accurate information that is unpopular.",
+        "False or misleading information shared without necessarily intending to deceive.",
+        "Any opinion posted online.",
+        "Private information protected by a password."
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "question": "Which action is recommended before sharing an important factual claim?",
+      "answers": [
+        "Share it immediately if it creates a strong emotional reaction.",
+        "Check the original source, evidence, date, and other credible sources.",
+        "Assume popularity proves accuracy.",
+        "Rely only on the shortest available summary."
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "question": "What is one possible effect of algorithmic content selection?",
+      "answers": [
+        "Every user receives exactly the same content.",
+        "It guarantees that all visible information is accurate.",
+        "It may narrow what a person sees by repeatedly showing similar material.",
+        "It removes the need to choose credible sources."
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "question": "What does moderation mean in a social media community?",
+      "answers": [
+        "Creating a new password.",
+        "Applying community rules to user activity and content.",
+        "Making every discussion private.",
+        "Automatically approving every post."
+      ],
+      "correctAnswer": 1
+    },
+    {
+      "question": "Which practice improves account security?",
+      "answers": [
+        "Reusing one password for every account.",
+        "Sharing one-time security codes with trusted strangers.",
+        "Using a strong unique password and enabling multi-factor authentication.",
+        "Ignoring active sessions and connected applications."
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "question": "Why can deleting a post fail to remove every copy?",
+      "answers": [
+        "Copies may remain in screenshots, archives, backups, messages, or other devices.",
+        "Deleted posts are always printed automatically.",
+        "Only organizations can delete posts.",
+        "Deletion changes the post into a password."
+      ],
+      "correctAnswer": 0
+    },
+    {
+      "question": "Which question belongs in a thoughtful posting process?",
+      "answers": [
+        "Can I publish before checking whether the claim is current?",
+        "Will strong emotion make verification unnecessary?",
+        "Who may see this content now or after redistribution?",
+        "Can I avoid considering permission when sharing another person's image?"
+      ],
+      "correctAnswer": 2
+    }
+  ]
+}

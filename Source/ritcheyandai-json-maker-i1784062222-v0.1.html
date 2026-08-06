@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ritchey&AI JSON Maker i1784062222 v0.1</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --page-background: #eef1f5;
+            --panel-background: #ffffff;
+            --secondary-background: #f6f8fb;
+            --border-colour: #c5ccd6;
+            --text-colour: #1f2933;
+            --muted-text-colour: #5e6a78;
+            --accent-colour: #2f6f9f;
+            --accent-hover-colour: #24587e;
+            --danger-colour: #a63838;
+            --danger-hover-colour: #812c2c;
+            --focus-colour: #79b7e5;
+            --preview-background: #151b23;
+            --preview-text-colour: #e8edf3;
+            --shadow-colour: rgba(32, 48, 64, 0.14);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page-background: #0e1116;
+                --panel-background: #171c23;
+                --secondary-background: #20262e;
+                --border-colour: #3b4653;
+                --text-colour: #edf2f7;
+                --muted-text-colour: #a8b2bf;
+                --accent-colour: #5c9fd1;
+                --accent-hover-colour: #78b4df;
+                --danger-colour: #c95a5a;
+                --danger-hover-colour: #dd7474;
+                --focus-colour: #6aa9d8;
+                --preview-background: #090c10;
+                --preview-text-colour: #e8edf3;
+                --shadow-colour: rgba(0, 0, 0, 0.35);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page-background);
+            color: var(--text-colour);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .page-wrapper {
+            width: min(1100px, calc(100% - 32px));
+            margin: 32px auto;
+        }
+
+        .application-header,
+        .control-panel,
+        .table-panel,
+        .preview-panel {
+            background: var(--panel-background);
+            border: 1px solid var(--border-colour);
+            border-radius: 10px;
+            box-shadow: 0 5px 18px var(--shadow-colour);
+        }
+
+        .application-header {
+            margin-bottom: 20px;
+            padding: 24px;
+        }
+
+        .application-header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .application-header p {
+            margin: 0;
+            color: var(--muted-text-colour);
+        }
+
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 18px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 17px;
+            background: var(--accent-colour);
+            color: #ffffff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--accent-hover-colour);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid var(--focus-colour);
+            outline-offset: 2px;
+        }
+
+        .danger-button {
+            background: var(--danger-colour);
+        }
+
+        .danger-button:hover {
+            background: var(--danger-hover-colour);
+        }
+
+        .table-panel,
+        .preview-panel {
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .table-heading,
+        .preview-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 18px;
+            background: var(--secondary-background);
+            border-bottom: 1px solid var(--border-colour);
+        }
+
+        .table-heading label,
+        .preview-heading h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .file-name-input {
+            width: min(420px, 100%);
+            border: 1px solid var(--border-colour);
+            border-radius: 6px;
+            padding: 9px 11px;
+            background: var(--panel-background);
+            color: var(--text-colour);
+            font: inherit;
+        }
+
+        .table-scroll-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 680px;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--border-colour);
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--secondary-background);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .row-number-column {
+            width: 70px;
+            text-align: center;
+        }
+
+        .action-column {
+            width: 120px;
+            text-align: center;
+        }
+
+        .row-input {
+            width: 100%;
+            min-height: 42px;
+            resize: vertical;
+            border: 1px solid var(--border-colour);
+            border-radius: 6px;
+            padding: 9px 10px;
+            background: var(--panel-background);
+            color: var(--text-colour);
+            font: inherit;
+            line-height: 1.35;
+        }
+
+        .remove-button {
+            padding: 8px 12px;
+            background: var(--danger-colour);
+        }
+
+        .empty-table-message {
+            padding: 22px;
+            color: var(--muted-text-colour);
+            text-align: center;
+        }
+
+        .preview-output {
+            display: block;
+            width: 100%;
+            min-height: 280px;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            padding: 18px;
+            resize: vertical;
+            background: var(--preview-background);
+            color: var(--preview-text-colour);
+            font-family: Consolas, "Liberation Mono", monospace;
+            font-size: 15px;
+            line-height: 1.55;
+            white-space: pre;
+            overflow: auto;
+        }
+
+        .status-message {
+            min-height: 25px;
+            margin: 0 0 20px;
+            color: var(--muted-text-colour);
+        }
+
+        .status-message.error {
+            color: var(--danger-colour);
+            font-weight: 700;
+        }
+
+        .status-message.success {
+            color: #25733f;
+            font-weight: 700;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .status-message.success {
+                color: #72d995;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .page-wrapper {
+                width: min(100% - 18px, 1100px);
+                margin: 18px auto;
+            }
+
+            .application-header,
+            .control-panel {
+                padding: 15px;
+            }
+
+            .table-heading,
+            .preview-heading {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .file-name-input {
+                width: 100%;
+            }
+
+            .control-panel button {
+                flex: 1 1 190px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page-wrapper">
+        <header class="application-header">
+            <h1>Ritchey&AI JSON Maker i1784062222 v0.1</h1>
+            <p>Add label and value pairs, preview the resulting JSON, and save it as a JSON file.</p>
+        </header>
+
+        <section class="control-panel" aria-label="Control panel">
+            <button type="button" id="add-item-button">Add Item</button>
+            <button type="button" id="refresh-preview-button">Refresh Preview</button>
+            <button type="button" id="save-json-button">Save JSON File</button>
+            <button type="button" id="clear-all-button" class="danger-button">Clear All</button>
+        </section>
+
+        <p id="status-message" class="status-message" aria-live="polite"></p>
+
+        <section class="table-panel">
+            <div class="table-heading">
+                <label for="file-name-input">JSON File Name</label>
+                <input
+                    type="text"
+                    id="file-name-input"
+                    class="file-name-input"
+                    value="data"
+                    maxlength="150"
+                    spellcheck="false"
+                    aria-describedby="file-name-description"
+                >
+            </div>
+            <div id="file-name-description" hidden>The .json extension is added automatically.</div>
+
+            <div class="table-scroll-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="row-number-column">Item</th>
+                            <th>Label</th>
+                            <th>Value</th>
+                            <th class="action-column">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-table-body"></tbody>
+                </table>
+                <div id="empty-table-message" class="empty-table-message">
+                    No items have been added yet.
+                </div>
+            </div>
+        </section>
+
+        <section class="preview-panel">
+            <div class="preview-heading">
+                <h2>Plain-Text JSON Preview</h2>
+            </div>
+            <textarea id="json-preview" class="preview-output" readonly spellcheck="false">{}</textarea>
+        </section>
+    </main>
+
+    <script>
+        "use strict";
+
+        var items_table_body = document.getElementById("items-table-body");
+        var empty_table_message = document.getElementById("empty-table-message");
+        var file_name_input = document.getElementById("file-name-input");
+        var json_preview = document.getElementById("json-preview");
+        var status_message = document.getElementById("status-message");
+        var add_item_button = document.getElementById("add-item-button");
+        var refresh_preview_button = document.getElementById("refresh-preview-button");
+        var save_json_button = document.getElementById("save-json-button");
+        var clear_all_button = document.getElementById("clear-all-button");
+        var item_counter = 0;
+
+        function set_status_message(message, message_type) {
+            status_message.textContent = message;
+            status_message.className = "status-message";
+
+            if (message_type == "error") {
+                status_message.classList.add("error");
+            } else if (message_type == "success") {
+                status_message.classList.add("success");
+            }
+        }
+
+        function update_empty_table_message() {
+            if (items_table_body.children.length == 0) {
+                empty_table_message.hidden = false;
+            } else {
+                empty_table_message.hidden = true;
+            }
+        }
+
+        function update_row_numbers() {
+            var rows = items_table_body.querySelectorAll("tr");
+            var row_index = 0;
+
+            for (row_index = 0; row_index < rows.length; row_index++) {
+                rows[row_index].querySelector(".row-number").textContent = String(row_index + 1);
+            }
+        }
+
+        function remove_item(row) {
+            row.remove();
+            update_row_numbers();
+            update_empty_table_message();
+            set_status_message("Item removed. Refresh the preview to update the JSON.", "");
+        }
+
+        function add_item() {
+            var table_row = document.createElement("tr");
+            var number_cell = document.createElement("td");
+            var label_cell = document.createElement("td");
+            var value_cell = document.createElement("td");
+            var action_cell = document.createElement("td");
+            var label_input = document.createElement("textarea");
+            var value_input = document.createElement("textarea");
+            var remove_button = document.createElement("button");
+
+            item_counter = item_counter + 1;
+
+            number_cell.className = "row-number-column row-number";
+            label_input.className = "row-input label-input";
+            value_input.className = "row-input value-input";
+            action_cell.className = "action-column";
+            remove_button.className = "remove-button";
+
+            label_input.rows = 1;
+            value_input.rows = 1;
+            label_input.placeholder = "Example: name";
+            value_input.placeholder = "Example: Alice";
+            label_input.setAttribute("aria-label", "JSON label");
+            value_input.setAttribute("aria-label", "JSON value");
+            remove_button.type = "button";
+            remove_button.textContent = "Remove";
+
+            remove_button.addEventListener("click", function () {
+                remove_item(table_row);
+            });
+
+            number_cell.textContent = String(items_table_body.children.length + 1);
+            label_cell.appendChild(label_input);
+            value_cell.appendChild(value_input);
+            action_cell.appendChild(remove_button);
+
+            table_row.appendChild(number_cell);
+            table_row.appendChild(label_cell);
+            table_row.appendChild(value_cell);
+            table_row.appendChild(action_cell);
+            items_table_body.appendChild(table_row);
+
+            update_empty_table_message();
+            set_status_message("Item added. Enter a label and value.", "");
+            label_input.focus();
+        }
+
+        function collect_json_data() {
+            var rows = items_table_body.querySelectorAll("tr");
+            var json_data = {};
+            var row_index = 0;
+            var label = "";
+            var value = "";
+
+            for (row_index = 0; row_index < rows.length; row_index++) {
+                label = rows[row_index].querySelector(".label-input").value;
+                value = rows[row_index].querySelector(".value-input").value;
+
+                if (label.trim() == "") {
+                    throw new Error("Item " + String(row_index + 1) + " does not have a label.");
+                }
+
+                if (Object.prototype.hasOwnProperty.call(json_data, label) == true) {
+                    throw new Error("The label \"" + label + "\" is used more than once.");
+                }
+
+                json_data[label] = value;
+            }
+
+            return json_data;
+        }
+
+        function refresh_preview() {
+            var json_data;
+
+            try {
+                json_data = collect_json_data();
+                json_preview.value = JSON.stringify(json_data, null, 4);
+                set_status_message("Preview refreshed successfully.", "success");
+                return true;
+            } catch (error) {
+                set_status_message(error.message, "error");
+                return false;
+            }
+        }
+
+        function sanitize_file_name(file_name) {
+            var sanitized_file_name = file_name.trim();
+
+            sanitized_file_name = sanitized_file_name.replace(/[\\/:*?"<>|]/g, "_");
+            sanitized_file_name = sanitized_file_name.replace(/\.+$/g, "");
+
+            if (sanitized_file_name.toLowerCase().endsWith(".json") == true) {
+                sanitized_file_name = sanitized_file_name.slice(0, -5);
+            }
+
+            if (sanitized_file_name == "") {
+                sanitized_file_name = "data";
+            }
+
+            return sanitized_file_name + ".json";
+        }
+
+        function save_json_file() {
+            var json_data;
+            var json_text;
+            var json_blob;
+            var download_url;
+            var download_link;
+            var file_name;
+
+            try {
+                json_data = collect_json_data();
+                json_text = JSON.stringify(json_data, null, 4);
+                json_preview.value = json_text;
+                file_name = sanitize_file_name(file_name_input.value);
+                json_blob = new Blob([json_text + "\n"], { type: "application/json;charset=utf-8" });
+                download_url = URL.createObjectURL(json_blob);
+                download_link = document.createElement("a");
+
+                download_link.href = download_url;
+                download_link.download = file_name;
+                document.body.appendChild(download_link);
+                download_link.click();
+                download_link.remove();
+                URL.revokeObjectURL(download_url);
+
+                set_status_message("The JSON file was created as " + file_name + ".", "success");
+            } catch (error) {
+                set_status_message(error.message, "error");
+            }
+        }
+
+        function clear_all_items() {
+            var user_confirmed = window.confirm("Remove every item and reset the preview?");
+
+            if (user_confirmed == false) {
+                return;
+            }
+
+            items_table_body.textContent = "";
+            json_preview.value = "{}";
+            update_empty_table_message();
+            set_status_message("All items were removed.", "success");
+        }
+
+        add_item_button.addEventListener("click", add_item);
+        refresh_preview_button.addEventListener("click", refresh_preview);
+        save_json_button.addEventListener("click", save_json_file);
+        clear_all_button.addEventListener("click", clear_all_items);
+
+        update_empty_table_message();
+    </script>
+</body>
+</html>

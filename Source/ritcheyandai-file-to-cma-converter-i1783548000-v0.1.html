@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File to CMA Converter</title>
+<style>
+:root {
+    --page-bg: #eef3f7;
+    --content-bg: #f8fbfd;
+    --content-border: #d8e2ea;
+    --text: #44515c;
+    --heading: #25313c;
+    --link: #2f72b8;
+    --footer-link: #72808c;
+    --button-bg: #2f72b8;
+    --button-text: #ffffff;
+    --button-hover-bg: #245d96;
+    --field-bg: #ffffff;
+    --field-border: #c7d4df;
+    --muted-bg: #eef3f7;
+    --success: #2f7d45;
+    --error: #ad3131;
+    --font-main: Arial, Helvetica, sans-serif;
+    --content-font-size: 16px;
+    --menu-font-size: 18px;
+    --site-name-font-size: 28px;
+    --footer-font-size: 16px;
+    --page-padding: 5%;
+    --box-radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: var(--content-font-size);
+}
+
+header,
+main,
+footer {
+    padding-left: var(--page-padding);
+    padding-right: var(--page-padding);
+}
+
+header {
+    padding-top: 30px;
+}
+
+.site-name {
+    margin: 0 0 6px 0;
+    color: var(--heading);
+    font-size: var(--site-name-font-size);
+    font-weight: bold;
+}
+
+.top-menu {
+    margin-bottom: 24px;
+    font-size: var(--menu-font-size);
+}
+
+.top-menu a {
+    margin-right: 20px;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover,
+a:focus {
+    text-decoration: underline;
+}
+
+main {
+    flex: 1;
+}
+
+.content-box {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: var(--content-bg);
+    border: 1px solid var(--content-border);
+    border-radius: var(--box-radius);
+    line-height: 1.6;
+}
+
+.content-box h2,
+.content-box h3 {
+    color: var(--heading);
+}
+
+.content-box h2:first-child,
+.content-box h3:first-child,
+.content-box p:first-child {
+    margin-top: 0;
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+label {
+    display: block;
+    margin: 0 0 8px 0;
+    color: var(--heading);
+    font-weight: bold;
+}
+
+input[type="file"],
+textarea {
+    width: 100%;
+    padding: 10px;
+    background: var(--field-bg);
+    color: var(--text);
+    border: 1px solid var(--field-border);
+    border-radius: var(--box-radius);
+    font: inherit;
+}
+
+textarea {
+    min-height: 220px;
+    resize: vertical;
+    font-family: "Courier New", monospace;
+    line-height: 1.2;
+    white-space: pre;
+}
+
+button {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: var(--button-bg);
+    color: var(--button-text);
+    border: 0;
+    border-radius: var(--box-radius);
+    font: inherit;
+    cursor: pointer;
+}
+
+button:hover,
+button:focus {
+    background: var(--button-hover-bg);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.status-box {
+    min-height: 30px;
+    margin-top: 12px;
+    padding: 10px;
+    background: var(--muted-bg);
+    border-radius: var(--box-radius);
+}
+
+.status-box.success {
+    color: var(--success);
+}
+
+.status-box.error {
+    color: var(--error);
+}
+
+.small-note {
+    margin-bottom: 0;
+    color: var(--footer-link);
+}
+
+footer {
+    padding-top: 20px;
+    padding-bottom: 20px;
+    color: var(--footer-link);
+    font-size: var(--footer-font-size);
+    text-align: right;
+}
+
+footer a {
+    margin-left: 18px;
+    color: var(--footer-link);
+}
+
+body.theme-dark {
+    --page-bg: #111111;
+    --content-bg: #1b1b1b;
+    --content-border: #2d2d2d;
+    --text: #d5d5d5;
+    --heading: #f2f2f2;
+    --link: #6db8ff;
+    --footer-link: #9a9a9a;
+    --button-bg: #2f72b8;
+    --button-text: #ffffff;
+    --button-hover-bg: #4d90d0;
+    --field-bg: #111111;
+    --field-border: #3a3a3a;
+    --muted-bg: #111111;
+    --success: #72d18a;
+    --error: #ff8f8f;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.theme-auto {
+        --page-bg: #111111;
+        --content-bg: #1b1b1b;
+        --content-border: #2d2d2d;
+        --text: #d5d5d5;
+        --heading: #f2f2f2;
+        --link: #6db8ff;
+        --footer-link: #9a9a9a;
+        --button-bg: #2f72b8;
+        --button-text: #ffffff;
+        --button-hover-bg: #4d90d0;
+        --field-bg: #111111;
+        --field-border: #3a3a3a;
+        --muted-bg: #111111;
+        --success: #72d18a;
+        --error: #ff8f8f;
+    }
+}
+</style>
+</head>
+<body class="theme-auto">
+<header>
+    <div class="site-name">File to CMA Converter</div>
+    <nav class="top-menu">
+        <a href="#encode">Create CMA</a>
+        <a href="#decode">Restore File</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<main>
+    <section class="content-box" id="encode">
+        <h2>Create Special CMA File</h2>
+        <p>Select any file. The converter reads it as raw bytes, converts every two bytes into x and negative-y coordinate movement, draws the coordinates with dots, and saves the result as plain text.</p>
+        <label for="input-original-file">Original File</label>
+        <input type="file" id="input-original-file">
+        <button type="button" id="button-create-cma">Convert and Save CMA</button>
+        <div class="status-box" id="status-create-cma">No file converted yet.</div>
+    </section>
+
+    <section class="content-box" id="decode">
+        <h2>Restore Original File</h2>
+        <p>Select a CMA file created by this page. The converter reads the dot coordinates, reverses them into two-byte chunks, trims the restored bytes to the recorded original length, and saves the binary file.</p>
+        <label for="input-cma-file">Special CMA File</label>
+        <input type="file" id="input-cma-file">
+        <button type="button" id="button-restore-file">Restore and Save Original File</button>
+        <div class="status-box" id="status-restore-file">No file restored yet.</div>
+    </section>
+
+    <section class="content-box" id="about">
+        <h2>About the CMA Text Format</h2>
+        <p>The saved CMA file begins with a short plain-text header, then a <code>---map---</code> line, then the coordinate map. The header keeps the original filename, byte count, and any duplicate zero-movement chunks needed to make the process fully reversible.</p>
+        <p class="small-note">This format can become much larger than the source file, because byte values become spaces and lines in a text document. It is best suited for small files and experiments.</p>
+    </section>
+</main>
+
+<footer>
+    CMA Converter
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    var var_95d5a1a6_original_file_input_obj = document.getElementById("input-original-file");
+    var var_95d5a1a6_cma_file_input_obj = document.getElementById("input-cma-file");
+    var var_95d5a1a6_create_button_obj = document.getElementById("button-create-cma");
+    var var_95d5a1a6_restore_button_obj = document.getElementById("button-restore-file");
+    var var_95d5a1a6_create_status_obj = document.getElementById("status-create-cma");
+    var var_95d5a1a6_restore_status_obj = document.getElementById("status-restore-file");
+
+    function fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_status_box_obj, var_95d5a1a6_message_str, var_95d5a1a6_type_str) {
+        var_95d5a1a6_status_box_obj.textContent = var_95d5a1a6_message_str;
+        var_95d5a1a6_status_box_obj.className = "status-box";
+        if (var_95d5a1a6_type_str == "success") {
+            var_95d5a1a6_status_box_obj.className = "status-box success";
+        }
+        if (var_95d5a1a6_type_str == "error") {
+            var_95d5a1a6_status_box_obj.className = "status-box error";
+        }
+    }
+
+    function fun_95d5a1a6_escape_header_value_i1783548001_v1(var_95d5a1a6_value_str) {
+        return encodeURIComponent(var_95d5a1a6_value_str);
+    }
+
+    function fun_95d5a1a6_unescape_header_value_i1783548002_v1(var_95d5a1a6_value_str) {
+        try {
+            return decodeURIComponent(var_95d5a1a6_value_str);
+        } catch (var_95d5a1a6_error_obj) {
+            return var_95d5a1a6_value_str;
+        }
+    }
+
+    function fun_95d5a1a6_download_blob_i1783548003_v1(var_95d5a1a6_blob_obj, var_95d5a1a6_filename_str) {
+        var var_95d5a1a6_url_str = URL.createObjectURL(var_95d5a1a6_blob_obj);
+        var var_95d5a1a6_link_obj = document.createElement("a");
+        var_95d5a1a6_link_obj.href = var_95d5a1a6_url_str;
+        var_95d5a1a6_link_obj.download = var_95d5a1a6_filename_str;
+        document.body.appendChild(var_95d5a1a6_link_obj);
+        var_95d5a1a6_link_obj.click();
+        document.body.removeChild(var_95d5a1a6_link_obj);
+        URL.revokeObjectURL(var_95d5a1a6_url_str);
+        return true;
+    }
+
+    function fun_95d5a1a6_create_cma_text_i1783548004_v1(var_95d5a1a6_bytes_obj, var_95d5a1a6_original_name_str) {
+        var var_95d5a1a6_x_num = 0;
+        var var_95d5a1a6_row_num = 0;
+        var var_95d5a1a6_index_num = 0;
+        var var_95d5a1a6_chunk_index_num = 0;
+        var var_95d5a1a6_x_delta_num = 0;
+        var var_95d5a1a6_y_delta_num = 0;
+        var var_95d5a1a6_row_map_obj = {};
+        var var_95d5a1a6_max_row_num = 0;
+        var var_95d5a1a6_zero_duplicate_indexes_arr = [];
+        var var_95d5a1a6_line_arr = [];
+        var var_95d5a1a6_output_arr = [];
+        var var_95d5a1a6_line_str = "";
+        var var_95d5a1a6_col_num = 0;
+        var var_95d5a1a6_key_str = "";
+
+        while (var_95d5a1a6_index_num < var_95d5a1a6_bytes_obj.length) {
+            var_95d5a1a6_x_delta_num = var_95d5a1a6_bytes_obj[var_95d5a1a6_index_num];
+            var_95d5a1a6_y_delta_num = 0;
+            if ((var_95d5a1a6_index_num + 1) < var_95d5a1a6_bytes_obj.length) {
+                var_95d5a1a6_y_delta_num = var_95d5a1a6_bytes_obj[var_95d5a1a6_index_num + 1];
+            }
+
+            if (var_95d5a1a6_x_delta_num == 0 && var_95d5a1a6_y_delta_num == 0 && var_95d5a1a6_chunk_index_num > 0) {
+                var_95d5a1a6_zero_duplicate_indexes_arr.push(String(var_95d5a1a6_chunk_index_num));
+            } else {
+                var_95d5a1a6_x_num = var_95d5a1a6_x_num + var_95d5a1a6_x_delta_num;
+                var_95d5a1a6_row_num = var_95d5a1a6_row_num + var_95d5a1a6_y_delta_num;
+                var_95d5a1a6_key_str = String(var_95d5a1a6_row_num);
+                if (var_95d5a1a6_row_map_obj[var_95d5a1a6_key_str] === undefined) {
+                    var_95d5a1a6_row_map_obj[var_95d5a1a6_key_str] = [];
+                }
+                var_95d5a1a6_row_map_obj[var_95d5a1a6_key_str].push(var_95d5a1a6_x_num);
+                if (var_95d5a1a6_row_num > var_95d5a1a6_max_row_num) {
+                    var_95d5a1a6_max_row_num = var_95d5a1a6_row_num;
+                }
+            }
+
+            var_95d5a1a6_index_num = var_95d5a1a6_index_num + 2;
+            var_95d5a1a6_chunk_index_num = var_95d5a1a6_chunk_index_num + 1;
+        }
+
+        var_95d5a1a6_output_arr.push("CMA1");
+        var_95d5a1a6_output_arr.push("name=" + fun_95d5a1a6_escape_header_value_i1783548001_v1(var_95d5a1a6_original_name_str));
+        var_95d5a1a6_output_arr.push("bytes=" + String(var_95d5a1a6_bytes_obj.length));
+        var_95d5a1a6_output_arr.push("chunks=" + String(Math.ceil(var_95d5a1a6_bytes_obj.length / 2)));
+        var_95d5a1a6_output_arr.push("zero_duplicate_indexes=" + var_95d5a1a6_zero_duplicate_indexes_arr.join(","));
+        var_95d5a1a6_output_arr.push("---map---");
+
+        for (var_95d5a1a6_row_num = 0; var_95d5a1a6_row_num <= var_95d5a1a6_max_row_num; var_95d5a1a6_row_num = var_95d5a1a6_row_num + 1) {
+            var_95d5a1a6_key_str = String(var_95d5a1a6_row_num);
+            var_95d5a1a6_line_arr = [];
+            if (var_95d5a1a6_row_map_obj[var_95d5a1a6_key_str] !== undefined) {
+                for (var_95d5a1a6_index_num = 0; var_95d5a1a6_index_num < var_95d5a1a6_row_map_obj[var_95d5a1a6_key_str].length; var_95d5a1a6_index_num = var_95d5a1a6_index_num + 1) {
+                    var_95d5a1a6_col_num = var_95d5a1a6_row_map_obj[var_95d5a1a6_key_str][var_95d5a1a6_index_num];
+                    while (var_95d5a1a6_line_arr.length < var_95d5a1a6_col_num) {
+                        var_95d5a1a6_line_arr.push(" ");
+                    }
+                    var_95d5a1a6_line_arr[var_95d5a1a6_col_num] = ".";
+                }
+            }
+            var_95d5a1a6_line_str = var_95d5a1a6_line_arr.join("");
+            var_95d5a1a6_output_arr.push(var_95d5a1a6_line_str);
+        }
+
+        return var_95d5a1a6_output_arr.join("\n");
+    }
+
+    function fun_95d5a1a6_parse_cma_text_i1783548005_v1(var_95d5a1a6_text_str) {
+        var var_95d5a1a6_lines_arr = var_95d5a1a6_text_str.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+        var var_95d5a1a6_header_obj = { name: "restored-file", bytes: -1, chunks: -1, zero_duplicate_indexes: "" };
+        var var_95d5a1a6_map_start_num = 0;
+        var var_95d5a1a6_index_num = 0;
+        var var_95d5a1a6_equal_num = 0;
+        var var_95d5a1a6_key_str = "";
+        var var_95d5a1a6_value_str = "";
+        var var_95d5a1a6_coords_arr = [];
+        var var_95d5a1a6_line_str = "";
+        var var_95d5a1a6_col_num = 0;
+        var var_95d5a1a6_char_str = "";
+        var var_95d5a1a6_duplicate_set_obj = {};
+        var var_95d5a1a6_duplicate_parts_arr = [];
+        var var_95d5a1a6_full_chunks_arr = [];
+        var var_95d5a1a6_visible_index_num = 0;
+        var var_95d5a1a6_full_index_num = 0;
+        var var_95d5a1a6_prev_x_num = 0;
+        var var_95d5a1a6_prev_row_num = 0;
+        var var_95d5a1a6_x_delta_num = 0;
+        var var_95d5a1a6_y_delta_num = 0;
+        var var_95d5a1a6_byte_length_num = 0;
+        var var_95d5a1a6_output_obj = null;
+        var var_95d5a1a6_chunk_arr = [];
+
+        if (var_95d5a1a6_lines_arr.length > 0 && var_95d5a1a6_lines_arr[0] == "CMA1") {
+            for (var_95d5a1a6_index_num = 1; var_95d5a1a6_index_num < var_95d5a1a6_lines_arr.length; var_95d5a1a6_index_num = var_95d5a1a6_index_num + 1) {
+                if (var_95d5a1a6_lines_arr[var_95d5a1a6_index_num] == "---map---") {
+                    var_95d5a1a6_map_start_num = var_95d5a1a6_index_num + 1;
+                    break;
+                }
+                var_95d5a1a6_equal_num = var_95d5a1a6_lines_arr[var_95d5a1a6_index_num].indexOf("=");
+                if (var_95d5a1a6_equal_num >= 0) {
+                    var_95d5a1a6_key_str = var_95d5a1a6_lines_arr[var_95d5a1a6_index_num].substring(0, var_95d5a1a6_equal_num);
+                    var_95d5a1a6_value_str = var_95d5a1a6_lines_arr[var_95d5a1a6_index_num].substring(var_95d5a1a6_equal_num + 1);
+                    var_95d5a1a6_header_obj[var_95d5a1a6_key_str] = var_95d5a1a6_value_str;
+                }
+            }
+        }
+
+        for (var_95d5a1a6_index_num = var_95d5a1a6_map_start_num; var_95d5a1a6_index_num < var_95d5a1a6_lines_arr.length; var_95d5a1a6_index_num = var_95d5a1a6_index_num + 1) {
+            var_95d5a1a6_line_str = var_95d5a1a6_lines_arr[var_95d5a1a6_index_num];
+            for (var_95d5a1a6_col_num = 0; var_95d5a1a6_col_num < var_95d5a1a6_line_str.length; var_95d5a1a6_col_num = var_95d5a1a6_col_num + 1) {
+                var_95d5a1a6_char_str = var_95d5a1a6_line_str.charAt(var_95d5a1a6_col_num);
+                if (var_95d5a1a6_char_str == ".") {
+                    var_95d5a1a6_coords_arr.push({ x: var_95d5a1a6_col_num, row: (var_95d5a1a6_index_num - var_95d5a1a6_map_start_num) });
+                }
+            }
+        }
+
+        if (String(var_95d5a1a6_header_obj.zero_duplicate_indexes).length > 0) {
+            var_95d5a1a6_duplicate_parts_arr = String(var_95d5a1a6_header_obj.zero_duplicate_indexes).split(",");
+            for (var_95d5a1a6_index_num = 0; var_95d5a1a6_index_num < var_95d5a1a6_duplicate_parts_arr.length; var_95d5a1a6_index_num = var_95d5a1a6_index_num + 1) {
+                if (var_95d5a1a6_duplicate_parts_arr[var_95d5a1a6_index_num] !== "") {
+                    var_95d5a1a6_duplicate_set_obj[var_95d5a1a6_duplicate_parts_arr[var_95d5a1a6_index_num]] = true;
+                }
+            }
+        }
+
+        if (parseInt(var_95d5a1a6_header_obj.chunks, 10) >= 0) {
+            var_95d5a1a6_header_obj.chunks = parseInt(var_95d5a1a6_header_obj.chunks, 10);
+        } else {
+            var_95d5a1a6_header_obj.chunks = var_95d5a1a6_coords_arr.length;
+        }
+
+        for (var_95d5a1a6_full_index_num = 0; var_95d5a1a6_full_index_num < var_95d5a1a6_header_obj.chunks; var_95d5a1a6_full_index_num = var_95d5a1a6_full_index_num + 1) {
+            if (var_95d5a1a6_duplicate_set_obj[String(var_95d5a1a6_full_index_num)] === true) {
+                var_95d5a1a6_full_chunks_arr.push([0, 0]);
+            } else {
+                if (var_95d5a1a6_visible_index_num >= var_95d5a1a6_coords_arr.length) {
+                    throw new Error("The CMA map ended before all chunks could be restored.");
+                }
+                var_95d5a1a6_x_delta_num = var_95d5a1a6_coords_arr[var_95d5a1a6_visible_index_num].x - var_95d5a1a6_prev_x_num;
+                var_95d5a1a6_y_delta_num = var_95d5a1a6_coords_arr[var_95d5a1a6_visible_index_num].row - var_95d5a1a6_prev_row_num;
+                if (var_95d5a1a6_x_delta_num < 0 || var_95d5a1a6_x_delta_num > 255 || var_95d5a1a6_y_delta_num < 0 || var_95d5a1a6_y_delta_num > 255) {
+                    throw new Error("The CMA file contains a coordinate movement outside the 0 to 255 byte range.");
+                }
+                var_95d5a1a6_full_chunks_arr.push([var_95d5a1a6_x_delta_num, var_95d5a1a6_y_delta_num]);
+                var_95d5a1a6_prev_x_num = var_95d5a1a6_coords_arr[var_95d5a1a6_visible_index_num].x;
+                var_95d5a1a6_prev_row_num = var_95d5a1a6_coords_arr[var_95d5a1a6_visible_index_num].row;
+                var_95d5a1a6_visible_index_num = var_95d5a1a6_visible_index_num + 1;
+            }
+        }
+
+        if (parseInt(var_95d5a1a6_header_obj.bytes, 10) >= 0) {
+            var_95d5a1a6_byte_length_num = parseInt(var_95d5a1a6_header_obj.bytes, 10);
+        } else {
+            var_95d5a1a6_byte_length_num = var_95d5a1a6_full_chunks_arr.length * 2;
+        }
+
+        var_95d5a1a6_output_obj = new Uint8Array(var_95d5a1a6_byte_length_num);
+        var_95d5a1a6_index_num = 0;
+        for (var_95d5a1a6_full_index_num = 0; var_95d5a1a6_full_index_num < var_95d5a1a6_full_chunks_arr.length; var_95d5a1a6_full_index_num = var_95d5a1a6_full_index_num + 1) {
+            var_95d5a1a6_chunk_arr = var_95d5a1a6_full_chunks_arr[var_95d5a1a6_full_index_num];
+            if (var_95d5a1a6_index_num < var_95d5a1a6_output_obj.length) {
+                var_95d5a1a6_output_obj[var_95d5a1a6_index_num] = var_95d5a1a6_chunk_arr[0];
+            }
+            if ((var_95d5a1a6_index_num + 1) < var_95d5a1a6_output_obj.length) {
+                var_95d5a1a6_output_obj[var_95d5a1a6_index_num + 1] = var_95d5a1a6_chunk_arr[1];
+            }
+            var_95d5a1a6_index_num = var_95d5a1a6_index_num + 2;
+        }
+
+        return {
+            bytes: var_95d5a1a6_output_obj,
+            name: fun_95d5a1a6_unescape_header_value_i1783548002_v1(String(var_95d5a1a6_header_obj.name))
+        };
+    }
+
+    function fun_95d5a1a6_create_cma_from_file_i1783548006_v1() {
+        var var_95d5a1a6_file_obj = null;
+        var var_95d5a1a6_reader_obj = null;
+
+        if (var_95d5a1a6_original_file_input_obj.files.length < 1) {
+            fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_create_status_obj, "Choose an original file first.", "error");
+            return false;
+        }
+
+        var_95d5a1a6_file_obj = var_95d5a1a6_original_file_input_obj.files[0];
+        var_95d5a1a6_reader_obj = new FileReader();
+
+        var_95d5a1a6_reader_obj.onload = function () {
+            try {
+                var var_95d5a1a6_bytes_obj = new Uint8Array(var_95d5a1a6_reader_obj.result);
+                var var_95d5a1a6_cma_text_str = fun_95d5a1a6_create_cma_text_i1783548004_v1(var_95d5a1a6_bytes_obj, var_95d5a1a6_file_obj.name);
+                var var_95d5a1a6_blob_obj = new Blob([var_95d5a1a6_cma_text_str], { type: "text/plain;charset=utf-8" });
+                fun_95d5a1a6_download_blob_i1783548003_v1(var_95d5a1a6_blob_obj, var_95d5a1a6_file_obj.name + ".cma");
+                fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_create_status_obj, "Created CMA file from " + String(var_95d5a1a6_bytes_obj.length) + " bytes.", "success");
+            } catch (var_95d5a1a6_error_obj) {
+                fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_create_status_obj, "Failed: " + var_95d5a1a6_error_obj.message, "error");
+            }
+        };
+
+        var_95d5a1a6_reader_obj.onerror = function () {
+            fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_create_status_obj, "Failed to read the selected file.", "error");
+        };
+
+        var_95d5a1a6_reader_obj.readAsArrayBuffer(var_95d5a1a6_file_obj);
+        return true;
+    }
+
+    function fun_95d5a1a6_restore_file_from_cma_i1783548007_v1() {
+        var var_95d5a1a6_file_obj = null;
+        var var_95d5a1a6_reader_obj = null;
+
+        if (var_95d5a1a6_cma_file_input_obj.files.length < 1) {
+            fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_restore_status_obj, "Choose a CMA file first.", "error");
+            return false;
+        }
+
+        var_95d5a1a6_file_obj = var_95d5a1a6_cma_file_input_obj.files[0];
+        var_95d5a1a6_reader_obj = new FileReader();
+
+        var_95d5a1a6_reader_obj.onload = function () {
+            try {
+                var var_95d5a1a6_restore_obj = fun_95d5a1a6_parse_cma_text_i1783548005_v1(String(var_95d5a1a6_reader_obj.result));
+                var var_95d5a1a6_blob_obj = new Blob([var_95d5a1a6_restore_obj.bytes], { type: "application/octet-stream" });
+                fun_95d5a1a6_download_blob_i1783548003_v1(var_95d5a1a6_blob_obj, var_95d5a1a6_restore_obj.name);
+                fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_restore_status_obj, "Restored " + String(var_95d5a1a6_restore_obj.bytes.length) + " bytes as " + var_95d5a1a6_restore_obj.name + ".", "success");
+            } catch (var_95d5a1a6_error_obj) {
+                fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_restore_status_obj, "Failed: " + var_95d5a1a6_error_obj.message, "error");
+            }
+        };
+
+        var_95d5a1a6_reader_obj.onerror = function () {
+            fun_95d5a1a6_set_status_i1783548000_v1(var_95d5a1a6_restore_status_obj, "Failed to read the selected CMA file.", "error");
+        };
+
+        var_95d5a1a6_reader_obj.readAsText(var_95d5a1a6_file_obj);
+        return true;
+    }
+
+    var_95d5a1a6_create_button_obj.addEventListener("click", fun_95d5a1a6_create_cma_from_file_i1783548006_v1);
+    var_95d5a1a6_restore_button_obj.addEventListener("click", fun_95d5a1a6_restore_file_from_cma_i1783548007_v1);
+}());
+</script>
+</body>
+</html>

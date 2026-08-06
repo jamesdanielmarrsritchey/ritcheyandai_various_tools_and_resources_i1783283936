@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ritchey&AI Basic Document Designer i1</title>
+<style>
+:root {
+    --page-bg: #eef3f7;
+    --content-bg: #f8fbfd;
+    --content-border: #d8e2ea;
+    --text: #44515c;
+    --heading: #25313c;
+    --link: #2f72b8;
+    --footer-link: #72808c;
+
+    --font-main: Arial, Helvetica, sans-serif;
+
+    --content-font-size: 16px;
+    --menu-font-size: 18px;
+    --site-name-font-size: 28px;
+    --footer-font-size: 16px;
+
+    --page-padding: 5%;
+    --box-radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: var(--content-font-size);
+}
+
+header,
+main,
+footer {
+    padding-left: var(--page-padding);
+    padding-right: var(--page-padding);
+}
+
+header {
+    padding-top: 30px;
+}
+
+.site-name {
+    margin: 0 0 6px 0;
+    color: var(--heading);
+    font-size: var(--site-name-font-size);
+    font-weight: bold;
+}
+
+.top-menu {
+    margin-bottom: 24px;
+    font-size: var(--menu-font-size);
+}
+
+.top-menu button {
+    margin-right: 10px;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover,
+a:focus {
+    text-decoration: underline;
+}
+
+main {
+    flex: 1;
+}
+
+.content-box {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: var(--content-bg);
+    border: 1px solid var(--content-border);
+    border-radius: var(--box-radius);
+    line-height: 1.6;
+}
+
+.content-box h2,
+.content-box h3 {
+    color: var(--heading);
+}
+
+.content-box h2:first-child,
+.content-box h3:first-child,
+.content-box p:first-child {
+    margin-top: 0;
+}
+
+footer {
+    padding-top: 20px;
+    padding-bottom: 20px;
+    color: var(--footer-link);
+    font-size: var(--footer-font-size);
+    text-align: right;
+}
+
+footer a {
+    margin-left: 18px;
+    color: var(--footer-link);
+}
+
+body.theme-dark {
+    --page-bg: #111111;
+    --content-bg: #1b1b1b;
+    --content-border: #2d2d2d;
+    --text: #d5d5d5;
+    --heading: #f2f2f2;
+    --link: #6db8ff;
+    --footer-link: #9a9a9a;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.theme-auto {
+        --page-bg: #111111;
+        --content-bg: #1b1b1b;
+        --content-border: #2d2d2d;
+        --text: #d5d5d5;
+        --heading: #f2f2f2;
+        --link: #6db8ff;
+        --footer-link: #9a9a9a;
+    }
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    padding: 7px 10px;
+    border: 1px solid var(--content-border);
+    border-radius: var(--box-radius);
+    background: var(--content-bg);
+    color: var(--text);
+    cursor: pointer;
+}
+
+button:hover,
+button:focus {
+    border-color: var(--link);
+}
+
+.editor-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 330px) 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.control-panel {
+    position: sticky;
+    top: 12px;
+}
+
+.control-panel h2,
+.control-panel h3 {
+    margin-bottom: 8px;
+}
+
+.control-row {
+    margin-bottom: 12px;
+}
+
+.control-row label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.control-row input[type="number"],
+.control-row input[type="text"],
+.control-row select {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid var(--content-border);
+    border-radius: var(--box-radius);
+    background: var(--page-bg);
+    color: var(--text);
+}
+
+.control-row input[type="color"] {
+    width: 100%;
+    height: 38px;
+    padding: 2px;
+    border: 1px solid var(--content-border);
+    border-radius: var(--box-radius);
+    background: var(--page-bg);
+}
+
+.toggle-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+}
+
+.toggle-button.active {
+    border-color: var(--link);
+    outline: 2px solid var(--link);
+}
+
+.document-shell {
+    padding: 0;
+    overflow: auto;
+}
+
+.document-page {
+    min-height: 780px;
+    padding: 30px;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #d0d0d0;
+    border-radius: var(--box-radius);
+}
+
+.editable-div {
+    position: relative;
+    min-height: 34px;
+    width: 100%;
+    height: auto;
+    padding: 22px 8px 8px 8px;
+    margin: 0 0 10px 0;
+    border: 1px dashed #b6b6b6;
+    background: transparent;
+    color: inherit;
+    overflow: auto;
+}
+
+.editable-div:focus {
+    outline: 2px solid #9fc6ef;
+}
+
+.editable-div.selected-div {
+    border-style: solid;
+    border-color: #2f72b8;
+}
+
+.div-id-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    z-index: 5;
+    padding: 1px 5px;
+    border: 1px solid #9d9d9d;
+    border-radius: 4px;
+    background: rgba(245, 245, 245, 0.95);
+    color: #333333;
+    font-size: 11px;
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+}
+
+.empty-hint {
+    color: #777777;
+}
+
+@media (max-width: 850px) {
+    .editor-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .control-panel {
+        position: static;
+    }
+}
+
+@media print {
+    body {
+        display: block;
+        min-height: 0;
+        background: #ffffff !important;
+    }
+
+    header,
+    footer,
+    .control-panel {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .editor-layout {
+        display: block;
+    }
+
+    .content-box,
+    .document-shell,
+    .document-page {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    .editable-div {
+        border: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .div-id-badge,
+    .empty-hint {
+        display: none !important;
+    }
+}
+</style>
+</head>
+<body class="theme-auto">
+<header>
+    <div class="site-name">Ritchey&AI Basic Document Designer</div>
+    <div class="top-menu">
+        <button type="button" id="theme-light-button">Light</button>
+        <button type="button" id="theme-dark-button">Dark</button>
+        <button type="button" id="theme-auto-button">Auto</button>
+        <button type="button" id="print-button">Print</button>
+    </div>
+</header>
+
+<main>
+    <div class="editor-layout">
+        <section class="content-box control-panel" id="control-panel">
+            <h2>Control Panel</h2>
+
+            <div class="control-row">
+                <label>Selected Div</label>
+                <input type="text" id="selected-id" value="doc-main" readonly>
+            </div>
+
+            <div class="control-row">
+                <button type="button" id="add-div-button">Add Editable Div Inside Selected</button>
+            </div>
+
+            <div class="control-row">
+                <label for="font-size-input">Font Size (px)</label>
+                <input type="number" id="font-size-input" min="1" step="1" value="16">
+            </div>
+
+            <div class="control-row toggle-row">
+                <button type="button" id="bold-button" class="toggle-button">Bold</button>
+                <button type="button" id="italic-button" class="toggle-button">Italic</button>
+                <button type="button" id="underline-button" class="toggle-button">Underline</button>
+            </div>
+
+            <div class="control-row">
+                <label for="text-color-input">Selected Div Text Colour</label>
+                <input type="color" id="text-color-input" value="#000000">
+            </div>
+
+            <div class="control-row">
+                <label for="background-color-input">Selected Div Background Colour</label>
+                <input type="color" id="background-color-input" value="#ffffff">
+            </div>
+
+            <div class="control-row">
+                <label for="width-input">Width (% of Parent)</label>
+                <input type="number" id="width-input" min="1" max="100" step="1" value="100">
+            </div>
+
+            <div class="control-row">
+                <label for="height-input">Height</label>
+                <select id="height-mode-input">
+                    <option value="auto">Auto</option>
+                    <option value="percent">Percent of Parent</option>
+                </select>
+            </div>
+
+            <div class="control-row" id="height-percent-row" style="display: none;">
+                <label for="height-input">Height (% of Parent)</label>
+                <input type="number" id="height-input" min="1" max="100" step="1" value="25">
+            </div>
+
+            <h3>Document</h3>
+
+            <div class="control-row">
+                <label for="body-background-input">Body Background Colour</label>
+                <input type="color" id="body-background-input" value="#ffffff">
+            </div>
+
+            <div class="control-row">
+                <label for="document-text-color-input">Default Document Text Colour</label>
+                <input type="color" id="document-text-color-input" value="#000000">
+            </div>
+        </section>
+
+        <section class="content-box document-shell">
+            <div id="document-page" class="document-page">
+                <div id="doc-main" class="editable-div selected-div" contenteditable="true" data-div-number="1">
+                    <span class="div-id-badge" contenteditable="false">doc-main</span>
+                    <p>Click here and start writing. Use the control panel to style this main document area or add smaller editable divs inside it.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>
+    Simple printable document creator
+</footer>
+
+<script>
+var selectedDiv = null;
+var divCounter = 1;
+
+function byId(id) {
+    return document.getElementById(id);
+}
+
+function componentToHex(value) {
+    var hex = value.toString(16);
+    if (hex.length == 1) {
+        hex = "0" + hex;
+    }
+    return hex;
+}
+
+function rgbToHex(value) {
+    var match = value.match(/rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (match == null) {
+        return value;
+    }
+    return "#" + componentToHex(parseInt(match[1], 10)) + componentToHex(parseInt(match[2], 10)) + componentToHex(parseInt(match[3], 10));
+}
+
+function makeIdBadge(div) {
+    var badge = document.createElement("span");
+    badge.className = "div-id-badge";
+    badge.contentEditable = "false";
+    badge.textContent = div.id;
+    badge.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        selectDiv(div);
+    });
+    return badge;
+}
+
+function wireDiv(div) {
+    var badge = div.querySelector(":scope > .div-id-badge");
+    if (badge == null) {
+        badge = makeIdBadge(div);
+        div.insertBefore(badge, div.firstChild);
+    }
+
+    badge.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        selectDiv(div);
+    });
+
+    div.addEventListener("click", function(event) {
+        if (event.target.classList.contains("div-id-badge") == false) {
+            selectDiv(div);
+        }
+    });
+
+    div.addEventListener("focus", function() {
+        selectDiv(div);
+    });
+}
+
+function selectDiv(div) {
+    var divs = document.querySelectorAll(".editable-div");
+    var i = 0;
+
+    for (i = 0; i < divs.length; i++) {
+        divs[i].classList.remove("selected-div");
+    }
+
+    selectedDiv = div;
+    selectedDiv.classList.add("selected-div");
+    updateControlsFromSelected();
+}
+
+function setButtonState(button, active) {
+    if (active == true) {
+        button.classList.add("active");
+    } else {
+        button.classList.remove("active");
+    }
+}
+
+function updateControlsFromSelected() {
+    var computed = null;
+    var parentWidth = 0;
+    var parentHeight = 0;
+    var widthPercent = 100;
+    var heightPercent = 25;
+
+    if (selectedDiv == null) {
+        return false;
+    }
+
+    computed = window.getComputedStyle(selectedDiv);
+    byId("selected-id").value = selectedDiv.id;
+    byId("font-size-input").value = parseInt(computed.fontSize, 10);
+    byId("text-color-input").value = rgbToHex(computed.color);
+    byId("background-color-input").value = rgbToHex(computed.backgroundColor);
+
+    parentWidth = selectedDiv.parentElement.clientWidth;
+    if (parentWidth > 0) {
+        widthPercent = Math.round((selectedDiv.offsetWidth / parentWidth) * 100);
+    }
+    byId("width-input").value = widthPercent;
+
+    if (selectedDiv.style.height == "" || selectedDiv.style.height == "auto") {
+        byId("height-mode-input").value = "auto";
+        byId("height-percent-row").style.display = "none";
+    } else {
+        byId("height-mode-input").value = "percent";
+        byId("height-percent-row").style.display = "block";
+        parentHeight = selectedDiv.parentElement.clientHeight;
+        if (parentHeight > 0) {
+            heightPercent = Math.round((selectedDiv.offsetHeight / parentHeight) * 100);
+        }
+        byId("height-input").value = heightPercent;
+    }
+
+    setButtonState(byId("bold-button"), computed.fontWeight == "bold" || parseInt(computed.fontWeight, 10) >= 600);
+    setButtonState(byId("italic-button"), computed.fontStyle == "italic");
+    setButtonState(byId("underline-button"), computed.textDecorationLine.indexOf("underline") >= 0);
+
+    return true;
+}
+
+function applySelectedStyles() {
+    if (selectedDiv == null) {
+        return false;
+    }
+
+    selectedDiv.style.fontSize = byId("font-size-input").value + "px";
+    selectedDiv.style.color = byId("text-color-input").value;
+    selectedDiv.style.backgroundColor = byId("background-color-input").value;
+    selectedDiv.style.width = byId("width-input").value + "%";
+
+    if (byId("height-mode-input").value == "auto") {
+        selectedDiv.style.height = "auto";
+        byId("height-percent-row").style.display = "none";
+    } else {
+        selectedDiv.style.height = byId("height-input").value + "%";
+        byId("height-percent-row").style.display = "block";
+    }
+
+    return true;
+}
+
+function toggleStyle(styleName) {
+    var computed = null;
+
+    if (selectedDiv == null) {
+        return false;
+    }
+
+    computed = window.getComputedStyle(selectedDiv);
+
+    if (styleName == "bold") {
+        if (computed.fontWeight == "bold" || parseInt(computed.fontWeight, 10) >= 600) {
+            selectedDiv.style.fontWeight = "normal";
+        } else {
+            selectedDiv.style.fontWeight = "bold";
+        }
+    }
+
+    if (styleName == "italic") {
+        if (computed.fontStyle == "italic") {
+            selectedDiv.style.fontStyle = "normal";
+        } else {
+            selectedDiv.style.fontStyle = "italic";
+        }
+    }
+
+    if (styleName == "underline") {
+        if (computed.textDecorationLine.indexOf("underline") >= 0) {
+            selectedDiv.style.textDecoration = "none";
+        } else {
+            selectedDiv.style.textDecoration = "underline";
+        }
+    }
+
+    updateControlsFromSelected();
+    return true;
+}
+
+function addEditableDiv() {
+    var newDiv = null;
+    var paragraph = null;
+
+    if (selectedDiv == null) {
+        return false;
+    }
+
+    divCounter = divCounter + 1;
+
+    newDiv = document.createElement("div");
+    newDiv.id = "doc-div-" + divCounter;
+    newDiv.className = "editable-div";
+    newDiv.contentEditable = "true";
+    newDiv.style.width = "100%";
+    newDiv.style.height = "auto";
+    newDiv.dataset.divNumber = divCounter;
+
+    paragraph = document.createElement("p");
+    paragraph.textContent = "New editable div. Click here and start writing.";
+
+    newDiv.appendChild(makeIdBadge(newDiv));
+    newDiv.appendChild(paragraph);
+    selectedDiv.appendChild(newDiv);
+    wireDiv(newDiv);
+    selectDiv(newDiv);
+    newDiv.focus();
+
+    return true;
+}
+
+function setTheme(themeName) {
+    document.body.classList.remove("theme-light");
+    document.body.classList.remove("theme-dark");
+    document.body.classList.remove("theme-auto");
+    document.body.classList.add(themeName);
+}
+
+function setup() {
+    var firstDiv = byId("doc-main");
+    wireDiv(firstDiv);
+    selectDiv(firstDiv);
+
+    byId("add-div-button").addEventListener("click", addEditableDiv);
+    byId("print-button").addEventListener("click", function() { window.print(); });
+
+    byId("font-size-input").addEventListener("input", applySelectedStyles);
+    byId("text-color-input").addEventListener("input", applySelectedStyles);
+    byId("background-color-input").addEventListener("input", applySelectedStyles);
+    byId("width-input").addEventListener("input", applySelectedStyles);
+    byId("height-mode-input").addEventListener("change", applySelectedStyles);
+    byId("height-input").addEventListener("input", applySelectedStyles);
+
+    byId("bold-button").addEventListener("click", function() { toggleStyle("bold"); });
+    byId("italic-button").addEventListener("click", function() { toggleStyle("italic"); });
+    byId("underline-button").addEventListener("click", function() { toggleStyle("underline"); });
+
+    byId("body-background-input").addEventListener("input", function() {
+        byId("document-page").style.backgroundColor = byId("body-background-input").value;
+    });
+
+    byId("document-text-color-input").addEventListener("input", function() {
+        byId("document-page").style.color = byId("document-text-color-input").value;
+    });
+
+    byId("theme-light-button").addEventListener("click", function() { setTheme("theme-light"); });
+    byId("theme-dark-button").addEventListener("click", function() { setTheme("theme-dark"); });
+    byId("theme-auto-button").addEventListener("click", function() { setTheme("theme-auto"); });
+}
+
+setup();
+</script>
+</body>
+</html>

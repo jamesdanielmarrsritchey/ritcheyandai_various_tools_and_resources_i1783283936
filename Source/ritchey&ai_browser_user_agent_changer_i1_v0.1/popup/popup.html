@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ritchey&AI Browser User Agent Changer i1</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>Ritchey&AI Browser User Agent Changer i1</h1>
+
+    <section class="tab-panel">
+      <div class="small-label">Current tab</div>
+      <div id="current-host" class="host">Loading...</div>
+    </section>
+
+    <label class="toggle-row" for="enabled">
+      <input id="enabled" type="checkbox">
+      <span>Enabled for this tab</span>
+    </label>
+
+    <label for="browser-choice">Reported browser</label>
+    <select id="browser-choice">
+      <option value="firefox">Firefox</option>
+      <option value="chrome">Google Chrome</option>
+      <option value="edge">Microsoft Edge</option>
+      <option value="custom">Custom user agent</option>
+    </select>
+
+    <div id="version-controls">
+      <label for="version-preset">Known versions</label>
+      <select id="version-preset"></select>
+
+      <label for="version">Reported version</label>
+      <input id="version" type="text" inputmode="decimal" value="128.0" placeholder="128.0" autocomplete="off">
+      <p class="help">Choose a known version or enter any version manually.</p>
+    </div>
+
+    <div id="custom-controls" hidden>
+      <label for="custom-user-agent">Custom user-agent string</label>
+      <textarea id="custom-user-agent" rows="5" placeholder="Mozilla/5.0 ..."></textarea>
+      <button id="use-current" class="tertiary" type="button">Use Current Firefox User Agent</button>
+    </div>
+
+    <button id="apply" type="button">Apply and Reload</button>
+    <button id="open-options" class="secondary" type="button">Extension Settings</button>
+    <p id="status" class="status" aria-live="polite"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

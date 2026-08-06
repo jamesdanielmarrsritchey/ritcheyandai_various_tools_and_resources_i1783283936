@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to URL</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --page-background: #f2f4f7;
+            --panel-background: #ffffff;
+            --text-colour: #1f2933;
+            --muted-text-colour: #5f6b76;
+            --border-colour: #c8d0d9;
+            --input-background: #ffffff;
+            --button-background: #2f6feb;
+            --button-hover-background: #245bc4;
+            --button-text-colour: #ffffff;
+            --success-background: #edf8ef;
+            --success-border: #83c98d;
+            --error-background: #fff0f0;
+            --error-border: #d87878;
+            --link-colour: #174ea6;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page-background: #111418;
+                --panel-background: #1b2026;
+                --text-colour: #eef2f6;
+                --muted-text-colour: #aeb8c2;
+                --border-colour: #46515d;
+                --input-background: #11161c;
+                --button-background: #4d82e6;
+                --button-hover-background: #6797ef;
+                --button-text-colour: #ffffff;
+                --success-background: #17261b;
+                --success-border: #4f8d5a;
+                --error-background: #2a1717;
+                --error-border: #9b5656;
+                --link-colour: #8bb5ff;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            color: var(--text-colour);
+            background: var(--page-background);
+        }
+
+        main {
+            width: min(900px, 90%);
+            margin: 40px auto;
+            padding: 28px;
+            background: var(--panel-background);
+            border: 1px solid var(--border-colour);
+            border-radius: 10px;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 30px;
+        }
+
+        p {
+            margin-top: 0;
+        }
+
+        .text-input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        #text_input {
+            width: 100%;
+            min-height: 240px;
+            padding: 14px;
+            resize: vertical;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            color: var(--text-colour);
+            background: var(--input-background);
+            border: 1px solid var(--border-colour);
+            border-radius: 6px;
+            outline: none;
+        }
+
+        #text_input:focus {
+            border-color: var(--button-background);
+        }
+
+        .status-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 20px;
+            margin-top: 8px;
+            color: var(--muted-text-colour);
+            font-size: 14px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 18px;
+            font: inherit;
+            font-weight: bold;
+            color: var(--button-text-colour);
+            background: var(--button-background);
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover,
+        button:focus {
+            background: var(--button-hover-background);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        #message_output,
+        #url_output_container {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 6px;
+        }
+
+        #message_output {
+            display: none;
+        }
+
+        #message_output.success {
+            display: block;
+            background: var(--success-background);
+            border: 1px solid var(--success-border);
+        }
+
+        #message_output.error {
+            display: block;
+            background: var(--error-background);
+            border: 1px solid var(--error-border);
+        }
+
+        #url_output_container {
+            display: none;
+            background: var(--success-background);
+            border: 1px solid var(--success-border);
+        }
+
+        #url_output_container.visible {
+            display: block;
+        }
+
+        #generated_url {
+            display: block;
+            margin-top: 8px;
+            overflow-wrap: anywhere;
+            color: var(--link-colour);
+        }
+
+        .small-note {
+            color: var(--muted-text-colour);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Text To URL</h1>
+        <p>Enter text below, then generate a URL containing an encoded copy of it.</p>
+
+        <label class="text-input-label" for="text_input">Text</label>
+        <div id="text_input" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"></div>
+
+        <div class="status-row">
+            <span id="character_count">0 characters</span>
+            <span id="url_length_status">URL length: calculating...</span>
+        </div>
+
+        <div class="button-row">
+            <button id="generate_url_button" type="button">Generate URL</button>
+            <button id="copy_url_button" type="button" disabled>Copy URL</button>
+        </div>
+
+        <div id="message_output" aria-live="polite"></div>
+
+        <div id="url_output_container">
+            <strong>Generated URL</strong>
+            <a id="generated_url" href="#"></a>
+        </div>
+
+        <p class="small-note">
+            The maximum generated URL length is 65,536 characters. Text is stored as Base64URL-encoded UTF-8 data,
+            using either plain mode or DEFLATE-compressed mode, whichever creates the shorter URL.
+        </p>
+    </main>
+
+    <script>
+        "use strict";
+
+        var maximum_url_length = 65536;
+        var encoded_text_parameter_name = "text";
+        var plain_mode_prefix = "p";
+        var compressed_mode_prefix = "c";
+        var last_valid_text = "";
+        var status_update_number = 0;
+
+        var text_input = document.getElementById("text_input");
+        var character_count = document.getElementById("character_count");
+        var url_length_status = document.getElementById("url_length_status");
+        var generate_url_button = document.getElementById("generate_url_button");
+        var copy_url_button = document.getElementById("copy_url_button");
+        var message_output = document.getElementById("message_output");
+        var url_output_container = document.getElementById("url_output_container");
+        var generated_url = document.getElementById("generated_url");
+
+        function get_clean_page_url() {
+            return window.location.href.split("?")[0].split("#")[0];
+        }
+
+        function get_plain_text() {
+            return text_input.innerText.replace(/\r\n/g, "\n");
+        }
+
+        function set_plain_text(text_value) {
+            text_input.textContent = text_value;
+        }
+
+        function bytes_to_base64url(byte_values) {
+            var binary_value = "";
+            var chunk_size = 32768;
+            var index_value = 0;
+
+            for (index_value = 0; index_value < byte_values.length; index_value += chunk_size) {
+                binary_value += String.fromCharCode.apply(
+                    null,
+                    byte_values.subarray(index_value, index_value + chunk_size)
+                );
+            }
+
+            return btoa(binary_value)
+                .replace(/\+/g, "-")
+                .replace(/\//g, "_")
+                .replace(/=+$/g, "");
+        }
+
+        function base64url_to_bytes(base64url_value) {
+            var base64_value = base64url_value.replace(/-/g, "+").replace(/_/g, "/");
+            var padding_length = (4 - (base64_value.length % 4)) % 4;
+            var binary_value = "";
+            var byte_values = null;
+            var index_value = 0;
+
+            base64_value += "=".repeat(padding_length);
+            binary_value = atob(base64_value);
+            byte_values = new Uint8Array(binary_value.length);
+
+            for (index_value = 0; index_value < binary_value.length; index_value++) {
+                byte_values[index_value] = binary_value.charCodeAt(index_value);
+            }
+
+            return byte_values;
+        }
+
+        function compress_bytes(byte_values) {
+            var compression_stream = new CompressionStream("deflate");
+            var writer_value = compression_stream.writable.getWriter();
+
+            writer_value.write(byte_values);
+            writer_value.close();
+
+            return new Response(compression_stream.readable).arrayBuffer().then(function (buffer_value) {
+                return new Uint8Array(buffer_value);
+            });
+        }
+
+        function decompress_bytes(byte_values) {
+            var decompression_stream = new DecompressionStream("deflate");
+            var writer_value = decompression_stream.writable.getWriter();
+
+            writer_value.write(byte_values);
+            writer_value.close();
+
+            return new Response(decompression_stream.readable).arrayBuffer().then(function (buffer_value) {
+                return new Uint8Array(buffer_value);
+            });
+        }
+
+        function encode_text_both_modes(text_value) {
+            var utf8_bytes = new TextEncoder().encode(text_value);
+            var plain_value = plain_mode_prefix + bytes_to_base64url(utf8_bytes);
+
+            if (typeof CompressionStream === "undefined") {
+                return Promise.resolve({
+                    encoded_value: plain_value,
+                    mode_name: "Plain Base64URL",
+                    plain_length: plain_value.length,
+                    compressed_length: null
+                });
+            }
+
+            return compress_bytes(utf8_bytes).then(function (compressed_bytes) {
+                var compressed_value = compressed_mode_prefix + bytes_to_base64url(compressed_bytes);
+
+                if (compressed_value.length < plain_value.length) {
+                    return {
+                        encoded_value: compressed_value,
+                        mode_name: "Compressed DEFLATE + Base64URL",
+                        plain_length: plain_value.length,
+                        compressed_length: compressed_value.length
+                    };
+                }
+
+                return {
+                    encoded_value: plain_value,
+                    mode_name: "Plain Base64URL",
+                    plain_length: plain_value.length,
+                    compressed_length: compressed_value.length
+                };
+            });
+        }
+
+        function create_url_from_encoded_value(encoded_value) {
+            return get_clean_page_url() + "?" + encoded_text_parameter_name + "=" + encoded_value;
+        }
+
+        function create_best_url_from_text(text_value) {
+            return encode_text_both_modes(text_value).then(function (encoding_result) {
+                encoding_result.url_value = create_url_from_encoded_value(encoding_result.encoded_value);
+                return encoding_result;
+            });
+        }
+
+        function decode_text_value(encoded_value) {
+            var mode_prefix = encoded_value.substring(0, 1);
+            var base64url_value = encoded_value.substring(1);
+            var byte_values = base64url_to_bytes(base64url_value);
+
+            if (mode_prefix === plain_mode_prefix) {
+                return Promise.resolve(new TextDecoder("utf-8", { fatal: true }).decode(byte_values));
+            }
+
+            if (mode_prefix === compressed_mode_prefix) {
+                if (typeof DecompressionStream === "undefined") {
+                    return Promise.reject(new Error("This browser does not support DEFLATE decompression."));
+                }
+
+                return decompress_bytes(byte_values).then(function (decompressed_bytes) {
+                    return new TextDecoder("utf-8", { fatal: true }).decode(decompressed_bytes);
+                });
+            }
+
+            return Promise.reject(new Error("The URL contains an unknown text encoding mode."));
+        }
+
+        function show_message(message_value, message_type) {
+            message_output.textContent = message_value;
+            message_output.className = message_type;
+        }
+
+        function clear_message() {
+            message_output.textContent = "";
+            message_output.className = "";
+        }
+
+        function hide_generated_url() {
+            url_output_container.className = "";
+            generated_url.textContent = "";
+            generated_url.removeAttribute("href");
+            copy_url_button.disabled = true;
+        }
+
+        function update_input_status() {
+            var text_value = get_plain_text();
+            var current_update_number = ++status_update_number;
+
+            character_count.textContent = text_value.length + (text_value.length === 1 ? " character" : " characters");
+            url_length_status.textContent = "URL length: calculating...";
+            generate_url_button.disabled = true;
+            hide_generated_url();
+
+            create_best_url_from_text(text_value).then(function (encoding_result) {
+                var current_url_length = encoding_result.url_value.length;
+                var remaining_url_characters = maximum_url_length - current_url_length;
+
+                if (current_update_number !== status_update_number) {
+                    return;
+                }
+
+                url_length_status.textContent =
+                    "URL length: " + current_url_length.toLocaleString() +
+                    " / " + maximum_url_length.toLocaleString() +
+                    " | Mode: " + encoding_result.mode_name +
+                    " | Remaining: " + Math.max(0, remaining_url_characters).toLocaleString();
+
+                if (remaining_url_characters < 0) {
+                    set_plain_text(last_valid_text);
+                    show_message("The most recent input was removed because it would exceed the 65,536-character URL limit.", "error");
+                    update_input_status();
+                    return;
+                }
+
+                last_valid_text = text_value;
+                generate_url_button.disabled = false;
+
+                if (message_output.className === "error") {
+                    clear_message();
+                }
+            }).catch(function (error_value) {
+                if (current_update_number !== status_update_number) {
+                    return;
+                }
+
+                generate_url_button.disabled = true;
+                show_message("The text could not be encoded: " + error_value.message, "error");
+            });
+        }
+
+        function generate_url() {
+            var text_value = get_plain_text();
+
+            generate_url_button.disabled = true;
+            show_message("Generating the shortest supported URL...", "success");
+
+            create_best_url_from_text(text_value).then(function (encoding_result) {
+                if (encoding_result.url_value.length > maximum_url_length) {
+                    show_message("The text is too large to create a URL within the 65,536-character limit.", "error");
+                    generate_url_button.disabled = false;
+                    return;
+                }
+
+                generated_url.textContent = encoding_result.url_value;
+                generated_url.href = encoding_result.url_value;
+                url_output_container.className = "visible";
+                copy_url_button.disabled = false;
+                generate_url_button.disabled = false;
+                show_message("The URL was generated using " + encoding_result.mode_name + ".", "success");
+            }).catch(function (error_value) {
+                generate_url_button.disabled = false;
+                show_message("The URL could not be generated: " + error_value.message, "error");
+            });
+
+            return true;
+        }
+
+        function copy_generated_url() {
+            var url_value = generated_url.textContent;
+
+            if (url_value === "") {
+                show_message("Generate a URL before trying to copy it.", "error");
+                return false;
+            }
+
+            if (navigator.clipboard !== undefined && navigator.clipboard.writeText !== undefined) {
+                navigator.clipboard.writeText(url_value).then(function () {
+                    show_message("The generated URL was copied to the clipboard.", "success");
+                }).catch(function () {
+                    fallback_copy_url(url_value);
+                });
+            } else {
+                fallback_copy_url(url_value);
+            }
+
+            return true;
+        }
+
+        function fallback_copy_url(url_value) {
+            var temporary_textarea = document.createElement("textarea");
+            temporary_textarea.value = url_value;
+            temporary_textarea.setAttribute("readonly", "readonly");
+            temporary_textarea.style.position = "fixed";
+            temporary_textarea.style.left = "-9999px";
+            document.body.appendChild(temporary_textarea);
+            temporary_textarea.select();
+
+            try {
+                document.execCommand("copy");
+                show_message("The generated URL was copied to the clipboard.", "success");
+            } catch (error_value) {
+                show_message("The URL could not be copied automatically.", "error");
+            }
+
+            document.body.removeChild(temporary_textarea);
+        }
+
+        function load_text_from_url() {
+            var search_parameters = new URLSearchParams(window.location.search);
+            var encoded_value = null;
+
+            if (search_parameters.has(encoded_text_parameter_name) === false) {
+                last_valid_text = "";
+                update_input_status();
+                return;
+            }
+
+            encoded_value = search_parameters.get(encoded_text_parameter_name);
+
+            if (encoded_value === null || encoded_value === "") {
+                last_valid_text = "";
+                update_input_status();
+                return;
+            }
+
+            decode_text_value(encoded_value).then(function (decoded_text) {
+                set_plain_text(decoded_text);
+                last_valid_text = decoded_text;
+                update_input_status();
+                show_message("The text was decoded from the URL successfully.", "success");
+            }).catch(function (error_value) {
+                set_plain_text("");
+                last_valid_text = "";
+                update_input_status();
+                show_message("The URL text could not be decoded: " + error_value.message, "error");
+            });
+        }
+
+        text_input.addEventListener("input", function () {
+            update_input_status();
+        });
+
+        text_input.addEventListener("paste", function (event_value) {
+            event_value.preventDefault();
+
+            var pasted_text = "";
+
+            if (event_value.clipboardData !== null) {
+                pasted_text = event_value.clipboardData.getData("text/plain");
+            }
+
+            document.execCommand("insertText", false, pasted_text);
+        });
+
+        generate_url_button.addEventListener("click", function () {
+            generate_url();
+        });
+
+        copy_url_button.addEventListener("click", function () {
+            copy_generated_url();
+        });
+
+        load_text_from_url();
+    </script>
+</body>
+</html>
